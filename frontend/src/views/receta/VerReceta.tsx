@@ -7,6 +7,8 @@ import { ComposicionPorcentualCard } from './ComposicionPorcentualCard';
 import { apiFetch } from '../../api/client';
 import { useAuth } from '../../auth/useAuth';
 import { Dialog, DialogContent } from '../../components/ui/dialog';
+import { Paginacion } from '../../components/ui/paginacion';
+import { usePaginacion } from '../../components/ui/usePaginacion';
 import type { LoteProduccion } from '../produccion/tipos';
 
 interface DetalleRecetaProps {
@@ -48,6 +50,18 @@ export const VerReceta: React.FC<DetalleRecetaProps> = ({
   const [modalHistorialAbierto, setModalHistorialAbierto] = useState(false);
   const [versionSeleccionada, setVersionSeleccionada] = useState<VersionRecetaItem | null>(null);
   const [lotesVersion, setLotesVersion] = useState<LoteProduccion[]>([]);
+
+  const {
+    itemsPaginados: lotesVersionPaginados,
+    paginaActual: paginaLotes,
+    setPaginaActual: setPaginaLotes,
+    filasPorPagina: filasLotes,
+    setFilasPorPagina: setFilasLotes,
+    totalRegistros: totalLotes,
+    totalPaginas: totalPaginasLotes,
+    indiceInicio: inicioLotes,
+    indiceFin: finLotes,
+  } = usePaginacion(lotesVersion);
 
   useEffect(() => {
     if (!recetaID) return;
@@ -103,7 +117,7 @@ export const VerReceta: React.FC<DetalleRecetaProps> = ({
         const qs = versionMostrada?.id
           ? `?producto_id=${receta.id_producto}&version_receta_id=${versionMostrada.id}`
           : `?producto_id=${receta.id_producto}`;
-        let res = await apiFetch(`/lotes/${qs}`);
+        const res = await apiFetch(`/lotes/${qs}`);
         if (res.ok && !cancelado) {
           let data: LoteProduccion[] = await res.json();
           if (data.length === 0 && versionMostrada?.es_vigente) {
@@ -455,7 +469,7 @@ export const VerReceta: React.FC<DetalleRecetaProps> = ({
                     </tr>
                   </thead>
                   <tbody>
-                    {lotesVersion.map((l) => (
+                    {lotesVersionPaginados.map((l) => (
                       <tr key={l.id}>
                         <td style={{ fontWeight: 600 }}>{l.codigo}</td>
                         <td>{formatDate(l.fecha)}</td>
@@ -480,6 +494,19 @@ export const VerReceta: React.FC<DetalleRecetaProps> = ({
                   </tbody>
                 </table>
               </div>
+            )}
+            {totalLotes > 0 && (
+              <Paginacion
+                paginaActual={paginaLotes}
+                totalPaginas={totalPaginasLotes}
+                totalRegistros={totalLotes}
+                filasPorPagina={filasLotes}
+                indiceInicio={inicioLotes}
+                indiceFin={finLotes}
+                onCambiarPagina={setPaginaLotes}
+                onCambiarFilasPorPagina={setFilasLotes}
+                etiqueta="lotes"
+              />
             )}
           </div>
         </form>

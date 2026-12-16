@@ -281,7 +281,7 @@ def test_borrador_rotulo_endpoints_router(session: Session):
     assert res_exp_ok.status_code == 200
     data_exp = res_exp_ok.json()
     assert data_exp["leyenda_incluida"] is True
-    assert "BORRADOR NO COMERCIAL" in data_exp["contenido_html"]
+    assert "BORRADOR: debe ser revisado" in data_exp["contenido_html"]
 
     res_put_imp = client.put(
         f"/productos/{prod.id}/borrador-rotulo",

@@ -1,4 +1,5 @@
 from datetime import date, datetime
+import json
 from typing import Any, Dict, List, Optional
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -81,23 +82,107 @@ def _siguiente_codigo(db: Session, fecha: date) -> str:
     return f"{prefijo}-{ultimo + 1:02d}"
 
 
+def construir_snapshot_rotulado_lote(
+    db: Session,
+    producto_id: int,
+    codigo_lote: str,
+    version_receta_id: Optional[int] = None,
+) -> Optional[str]:
+    producto = db.get(Producto, producto_id)
+    if not producto:
+        return None
+
+    snapshot: Dict[str, Any] = {
+        "fecha_snapshot": datetime.now().isoformat(),
+        "codigo_lote": codigo_lote,
+        "producto": {
+            "id": producto.id,
+            "nombre": producto.nombre,
+            "unidad_medida": producto.unidadMedida,
+            "equivalencia_gramos_unidad": producto.equivalencia_gramos_unidad,
+            "cantidad_por_envase": producto.cantidad_por_envase,
+            "peso_unidad_g": producto.peso_unidad_g,
+            "tamano_porcion_g": producto.tamano_porcion_g,
+            "porciones_por_envase": producto.porciones_por_envase,
+            "conservacion": producto.conservacion,
+            "aplica_rotulado": bool(getattr(producto, "aplica_rotulado", True)),
+        },
+        "receta": None,
+        "rotulo": None,
+    }
+
+    try:
+        from src.recetas.models import Receta, VersionReceta
+
+        ver = db.get(VersionReceta, version_receta_id) if version_receta_id else None
+        rec = db.get(Receta, ver.receta_id) if ver else db.scalar(
+            select(Receta).where(Receta.id_producto == producto_id, Receta.activo == True)
+        )
+        if rec and not ver:
+            ver = rec.version_actual
+        if rec:
+            snapshot["receta"] = {
+                "id": rec.id,
+                "nombre": rec.nombre,
+                "version_id": ver.id if ver else None,
+                "version": ver.version if ver else None,
+                "rendimiento_final": float(ver.rendimiento_final if ver and ver.rendimiento_final else rec.rendimiento_final),
+            }
+    except Exception:
+        pass
+
+    try:
+        from src.rotulado.services import (
+            obtener_o_crear_borrador,
+            obtener_lista_rotulo,
+            mapear_respuesta_borrador,
+        )
+
+        borrador = obtener_o_crear_borrador(db, producto_id)
+        lista = obtener_lista_rotulo(db, producto_id)
+        resp = mapear_respuesta_borrador(db, borrador, lista)
+        snapshot["rotulo"] = {
+            "denominacion_venta": resp.denominacion_venta,
+            "contenido_neto": resp.contenido_neto,
+            "rnpa_rppa": resp.rnpa_rppa,
+            "rne": resp.rne,
+            "lote": codigo_lote,
+            "fecha_duracion": resp.fecha_duracion,
+            "instrucciones_conservacion": resp.instrucciones_conservacion,
+            "porcion": resp.porcion,
+            "porciones_por_envase": resp.porciones_por_envase,
+            "lista_ingredientes_texto": resp.lista_ingredientes_texto,
+            "texto_alergenos": resp.texto_alergenos,
+            "texto_puede_contener": resp.texto_puede_contener,
+            "tabla_nutricional_incompleta": resp.tabla_nutricional_incompleta,
+            "octogonos": [{"id": o.id, "texto": o.texto, "tipo": o.tipo} for o in (resp.octogonos or [])],
+            "filas_tabla_nutricional": [f.model_dump() for f in (resp.filas_tabla_nutricional or [])],
+        }
+    except Exception:
+        pass
+
+    return json.dumps(snapshot, ensure_ascii=False)
+
+
 def registrar_lote(db: Session, legajo_responsable: int, datos: schemas.LoteProduccionCreate) -> LoteProduccion:
     producto = leer_producto_activo(db, datos.producto_id)
     for _ in range(INTENTOS_CODIGO_LOTE):
         try:
+            codigo = _siguiente_codigo(db, datos.fecha)
+            snapshot_json = construir_snapshot_rotulado_lote(db, producto.id, codigo)
             lote = LoteProduccion(
-                codigo=_siguiente_codigo(db, datos.fecha),
+                codigo=codigo,
                 producto_id=producto.id,
                 fecha=datos.fecha,
                 cantidad=datos.cantidad,
                 responsable_legajo=legajo_responsable,
+                rotulado_snapshot_json=snapshot_json,
             )
             db.add(lote)
             db.commit()
             db.refresh(lote)
             return lote
         except IntegrityError:
-            # código repetido (otro lote del mismo día registrado en paralelo): se reintenta
             db.rollback()
     raise exceptions.CodigoLoteNoGenerado()
 

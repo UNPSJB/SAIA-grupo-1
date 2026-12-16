@@ -7,8 +7,6 @@ import {
   type ChecklistRecetaItem,
   type CompletarEtapaPayload,
   type LoteInsumoUsadoInput,
-  type MotivoNoRealizadoReceta,
-  type MarcarEtapaNoRealizadaPayload,
   type ValorControlRegistrado,
 } from './tipos';
 import { ErrorAlertDialog } from '../../components/ui/alert-dialog';
@@ -16,20 +14,6 @@ import '../../styles/formularioAlta.css';
 import '../../styles/checklist.css';
 import { apiFetch } from '../../api/client';
 import { useAuth } from '../../auth/useAuth';
-
-const formatearMotivo = (motivo?: string | null): string => {
-  if (!motivo) return '';
-  switch (motivo) {
-    case 'equipo_fuera_de_uso':
-      return 'Equipo fuera de uso';
-    case 'falta_de_insumo':
-      return 'Falta de insumo';
-    case 'otro':
-      return 'Otro';
-    default:
-      return motivo;
-  }
-};
 
 interface InsumoSelectorOption {
   id: number;
@@ -56,10 +40,6 @@ export const DetalleChecklistReceta: React.FC<DetalleChecklistRecetaProps> = ({
   const [loading, setLoading] = useState(Boolean(checklistId));
   const { usuario, esOperador, esAdministrador } = useAuth();
 
-  const [motivosDisponibles, setMotivosDisponibles] = useState<
-    { id: number; nombre: string }[]
-  >([]);
-
   const [recetasAbiertas, setRecetasAbiertas] = useState<Record<string, boolean>>({});
 
   const [etapaSeleccionada, setEtapaSeleccionada] = useState<ChecklistRecetaItem | null>(null);
@@ -70,14 +50,6 @@ export const DetalleChecklistReceta: React.FC<DetalleChecklistRecetaProps> = ({
   const [cargandoLotes, setCargandoLotes] = useState(false);
   const [lotesAsignados, setLotesAsignados] = useState<{ lote_insumo_id: string; cantidad: string }[]>([]);
   const [guardandoEtapa, setGuardandoEtapa] = useState(false);
-
-  // Modal Etapa No Realizada
-  const [modalNoRealizadaAbierto, setModalNoRealizadaAbierto] = useState(false);
-  const [etapaNoRealizadaSeleccionada, setEtapaNoRealizadaSeleccionada] =
-    useState<ChecklistRecetaItem | null>(null);
-  const [formMotivo, setFormMotivo] = useState<MotivoNoRealizadoReceta | ''>('');
-  const [formObservacion, setFormObservacion] = useState('');
-  const [guardandoNoRealizada, setGuardandoNoRealizada] = useState(false);
 
   const [errorDialog, setErrorDialog] = useState<{
     open: boolean;
@@ -147,18 +119,6 @@ export const DetalleChecklistReceta: React.FC<DetalleChecklistRecetaProps> = ({
         if (!cancelado) {
           setLoading(false);
         }
-      }
-
-      try {
-        const resMotivos = await apiFetch(`/checklist/motivos/?solo_activos=true`);
-        if (!cancelado && resMotivos.ok) {
-          const dataMotivos = await resMotivos.json();
-          if (Array.isArray(dataMotivos) && dataMotivos.length > 0) {
-            setMotivosDisponibles(dataMotivos);
-          }
-        }
-      } catch (err) {
-        console.warn('No se pudieron cargar los motivos:', err);
       }
     };
 
@@ -362,79 +322,6 @@ export const DetalleChecklistReceta: React.FC<DetalleChecklistRecetaProps> = ({
     }
   };
 
-  const abrirModalNoRealizada = (etapa: ChecklistRecetaItem) => {
-    if (checklist?.estado !== 'pendiente' || etapa.estado !== 'pendiente') return;
-    setEtapaNoRealizadaSeleccionada(etapa);
-    setFormMotivo('');
-    setFormObservacion('');
-    setModalNoRealizadaAbierto(true);
-  };
-
-  const handleGuardarNoRealizada = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!checklist || !etapaNoRealizadaSeleccionada) return;
-
-    if (checklist.estado !== 'pendiente') {
-      mostrarError(
-        'El checklist se encuentra completado o vencido y no admite modificaciones.',
-        'Auditoría cerrada'
-      );
-      return;
-    }
-
-    if (!formMotivo) {
-      mostrarError(
-        'Debe seleccionar un motivo para marcar la etapa como no realizada.',
-        'Motivo requerido'
-      );
-      return;
-    }
-
-    const esOtro = formMotivo.toLowerCase().trim() === 'otro';
-    if (esOtro && !formObservacion.trim()) {
-      mostrarError(
-        'La observación es obligatoria cuando el motivo es "Otro".',
-        'Observación requerida'
-      );
-      return;
-    }
-
-    setGuardandoNoRealizada(true);
-    try {
-      const payload: MarcarEtapaNoRealizadaPayload = {
-        motivo: formMotivo,
-        observacion: formObservacion.trim() || undefined,
-      };
-
-      const res = await apiFetch(
-        `/recetas/checklist/${checklist.id}/etapas/${etapaNoRealizadaSeleccionada.id}/no-realizada`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        }
-      );
-
-      if (res.ok) {
-        setModalNoRealizadaAbierto(false);
-        setEtapaNoRealizadaSeleccionada(null);
-        setFormMotivo('');
-        setFormObservacion('');
-        await recargarChecklist();
-      } else {
-        const err = await res.json().catch(() => ({}));
-        mostrarError(
-          err.detail || 'No se pudo registrar la justificación.',
-          'Error al guardar'
-        );
-      }
-    } catch {
-      mostrarError('Error de red al intentar registrar la justificación.', 'Error de conexión');
-    } finally {
-      setGuardandoNoRealizada(false);
-    }
-  };
-
   const etapasPorReceta: Record<string, ChecklistRecetaItem[]> = {};
   if (checklist) {
     checklist.items.forEach((item) => {
@@ -566,12 +453,6 @@ export const DetalleChecklistReceta: React.FC<DetalleChecklistRecetaProps> = ({
                 <div className="metrica-desc">Realizadas</div>
               </div>
               <div className="metrica-caja">
-                <div className="metrica-num" style={{ color: 'var(--color-primario-texto)' }}>
-                  {checklist.etapas_no_realizadas ?? 0}
-                </div>
-                <div className="metrica-desc">Justificadas</div>
-              </div>
-              <div className="metrica-caja">
                 <div className="metrica-num" style={{ color: 'var(--color-alerta-texto)' }}>
                   {checklist.etapas_pendientes}
                 </div>
@@ -669,48 +550,9 @@ export const DetalleChecklistReceta: React.FC<DetalleChecklistRecetaProps> = ({
                                 >
                                   ✓ Completar
                                 </button>
-                                <button
-                                  type="button"
-                                  className="btn-cancelar"
-                                  style={{ padding: '0.45rem 0.9rem', fontSize: '0.85rem' }}
-                                  onClick={() => abrirModalNoRealizada(etapa)}
-                                  title="Indicar motivo de no realización"
-                                >
-                                  ✕ No realizada
-                                </button>
                               </div>
                             )}
                         </div>
-
-                        {etapa.estado === 'no_realizado' && (
-                          <div className="tarea-justificacion-box">
-                            <div className="tarea-justificacion-header">
-                              <span className="tarea-justificacion-tag">
-                                Justificación de no realización:
-                              </span>
-                              <span className="tarea-justificacion-motivo">
-                                {formatearMotivo(etapa.motivo_no_realizado)}
-                              </span>
-                            </div>
-                            {etapa.observacion_no_realizado && (
-                              <p className="tarea-justificacion-texto">
-                                <strong>Observación:</strong> {etapa.observacion_no_realizado}
-                              </p>
-                            )}
-                            {etapa.fecha_hora_no_realizado && (
-                              <div
-                                style={{
-                                  fontSize: '0.78rem',
-                                  color: 'var(--color-texto-sec)',
-                                  marginTop: '0.35rem',
-                                }}
-                              >
-                                Registrado el{' '}
-                                {new Date(etapa.fecha_hora_no_realizado).toLocaleString()}
-                              </div>
-                            )}
-                          </div>
-                        )}
 
                         {etapa.descripcion_pasos && (
                           <div className="tarea-procedimiento-box">
@@ -1169,107 +1011,6 @@ export const DetalleChecklistReceta: React.FC<DetalleChecklistRecetaProps> = ({
                   className="btn-cancelar"
                   onClick={() => setModalCompletarAbierto(false)}
                   disabled={guardandoEtapa}
-                >
-                  Cancelar
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {modalNoRealizadaAbierto && etapaNoRealizadaSeleccionada && (
-        <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: '520px' }}>
-            <div className="modal-header">
-              <h2>Marcar Etapa como No Realizada</h2>
-              <p>
-                Etapa: <strong>{etapaNoRealizadaSeleccionada.nombre_etapa}</strong>
-              </p>
-            </div>
-
-            <form onSubmit={handleGuardarNoRealizada}>
-              <div className="form-group">
-                <label htmlFor="motivo-no-realizado">
-                  Motivo <span style={{ color: 'var(--color-error)' }}>*</span>
-                </label>
-                <select
-                  id="motivo-no-realizado"
-                  value={formMotivo}
-                  onChange={(e) => setFormMotivo(e.target.value)}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '0.5rem',
-                    borderRadius: '6px',
-                    border: '1px solid var(--color-borde)',
-                  }}
-                >
-                  <option value="">Seleccione un motivo...</option>
-                  {motivosDisponibles.length > 0 ? (
-                    motivosDisponibles.map((m) => (
-                      <option key={m.id} value={m.nombre}>
-                        {m.nombre}
-                      </option>
-                    ))
-                  ) : (
-                    <>
-                      <option value="equipo_fuera_de_uso">Equipo fuera de uso</option>
-                      <option value="falta_de_insumo">Falta de insumo</option>
-                      <option value="otro">Otro</option>
-                    </>
-                  )}
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="observacion-no-realizado">
-                  Observación{' '}
-                  {formMotivo.toLowerCase().trim() === 'otro' ? (
-                    <span style={{ color: 'var(--color-error)' }}>(Obligatoria) *</span>
-                  ) : (
-                    '(Opcional)'
-                  )}
-                </label>
-                <textarea
-                  id="observacion-no-realizado"
-                  value={formObservacion}
-                  onChange={(e) => setFormObservacion(e.target.value)}
-                  placeholder={
-                    formMotivo.toLowerCase().trim() === 'otro'
-                      ? 'Especifique detalladamente el motivo por el cual no se pudo realizar la etapa...'
-                      : 'Observaciones o detalles adicionales (opcional)...'
-                  }
-                  required={formMotivo.toLowerCase().trim() === 'otro'}
-                  rows={4}
-                  style={{
-                    width: '100%',
-                    padding: '0.5rem',
-                    borderRadius: '6px',
-                    border: '1px solid var(--color-borde)',
-                    resize: 'vertical',
-                  }}
-                />
-              </div>
-
-              <div className="form-acciones">
-                <button
-                  type="submit"
-                  className="btn-guardar"
-                  disabled={guardandoNoRealizada}
-                >
-                  {guardandoNoRealizada ? 'Guardando...' : 'Guardar Justificación'}
-                </button>
-                <button
-                  type="button"
-                  className="btn-cancelar"
-                  onClick={() => {
-                    setModalNoRealizadaAbierto(false);
-                    setEtapaNoRealizadaSeleccionada(null);
-                    setFormMotivo('');
-                    setFormObservacion('');
-                  }}
-                  disabled={guardandoNoRealizada}
                 >
                   Cancelar
                 </button>

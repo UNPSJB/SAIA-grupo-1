@@ -115,77 +115,77 @@ from src.utils.pdf import _obtener_o_crear_config_pdf
 
 INSUMOS = [
     ("Harina 000", "HAR3-2409", 12, 150, 450.0, 320.0, "kilogramos"),
-    ("Harina 000 Cañuelas", "HAR3-2411", 5, 4, 150.0, 45.0, "kilogramos"),
-    ("Harina 000 Chacabuco", "HAR3-2408", 20, -3, 100.0, 15.0, "kilogramos"),
-    ("Harina 000 Morixe", "HAR3-2407", 35, 10, 200.0, 0.0, "kilogramos"),
+    ("Harina 000 Cañuelas", "HAR3-2411", 5, 95, 150.0, 45.0, "kilogramos"),
+    ("Harina 000 Chacabuco", "HAR3-2408", 20, 70, 100.0, 15.0, "kilogramos"),
+    ("Harina 000 Morixe", "HAR3-2407", 35, 60, 200.0, 0.0, "kilogramos"),
     ("Harina 0000", "HAR4-2409", 12, 140, 300.0, 210.0, "kilogramos"),
-    ("Harina 0000 Pureza", "HAR4-2411", 4, 3, 120.0, 28.0, "kilogramos"),
+    ("Harina 0000 Pureza", "HAR4-2411", 4, 85, 120.0, 28.0, "kilogramos"),
     ("Harina Integral Fina", "HIN-2409", 10, 180, 120.0, 85.0, "kilogramos"),
-    ("Harina Integral Gruesa", "HIG-2408", 25, -2, 50.0, 10.0, "kilogramos"),
-    ("Harina de Centeno", "HCE-2407", 40, 5, 40.0, 0.0, "kilogramos"),
-    ("Manteca", "MAN-2409", 6, -2, 80.0, 45.0, "kilogramos"),
-    ("Manteca La Serenísima Clásica", "MAN-2411", 3, 40, 100.0, 75.0, "kilogramos"),
-    ("Manteca Sancor Extra", "MAN-2410", 8, 4, 50.0, 12.0, "kilogramos"),
-    ("Manteca Milkaut Repostera", "MAN-2408", 25, 2, 60.0, 0.0, "kilogramos"),
+    ("Harina Integral Gruesa", "HIG-2408", 25, 65, 50.0, 10.0, "kilogramos"),
+    ("Harina de Centeno", "HCE-2407", 40, 50, 40.0, 0.0, "kilogramos"),
+    ("Manteca", "MAN-2409", 6, 45, 80.0, 45.0, "kilogramos"),
+    ("Manteca La Serenísima Clásica", "MAN-2411", 3, 55, 100.0, 75.0, "kilogramos"),
+    ("Manteca Sancor Extra", "MAN-2410", 8, 38, 50.0, 12.0, "kilogramos"),
+    ("Manteca Milkaut Repostera", "MAN-2408", 25, 42, 60.0, 0.0, "kilogramos"),
     ("Azucar Comun", "AZC-2408", 30, 365, 200.0, 145.0, "kilogramos"),
-    ("Azucar Comun Ledesma Lote B", "AZC-2411", 5, 5, 120.0, 22.0, "kilogramos"),
-    ("Azucar Rubio Mascabo", "AZR-2409", 15, -4, 40.0, 8.0, "kilogramos"),
+    ("Azucar Comun Ledesma Lote B", "AZC-2411", 5, 210, 120.0, 22.0, "kilogramos"),
+    ("Azucar Rubio Mascabo", "AZR-2409", 15, 180, 40.0, 8.0, "kilogramos"),
     ("Azucar Impalpable", "AZI-2408", 30, 300, 50.0, 32.0, "kilogramos"),
     ("Azucar Comun Lote Cero", "AZC-2407", 60, 200, 150.0, 0.0, "kilogramos"),
-    ("Huevos", "HUE-2409", 4, 18, 720.0, 480.0, "unidades"),
-    ("Huevos Medianos San Antonio", "HUE-2411", 2, 4, 360.0, 90.0, "unidades"),
-    ("Huevos Especiales Pasados", "HUE-2408", 18, -1, 180.0, 20.0, "unidades"),
-    ("Huevos Maple Historico", "HUE-2407", 35, 10, 360.0, 0.0, "unidades"),
-    ("Leche Entera", "LEC-2409", 8, 4, 120.0, 68.0, "litros"),
+    ("Huevos", "HUE-2409", 4, 28, 720.0, 480.0, "unidades"),
+    ("Huevos Medianos San Antonio", "HUE-2411", 2, 24, 360.0, 90.0, "unidades"),
+    ("Huevos Especiales Pasados", "HUE-2408", 18, 22, 180.0, 20.0, "unidades"),
+    ("Huevos Maple Historico", "HUE-2407", 35, 30, 360.0, 0.0, "unidades"),
+    ("Leche Entera", "LEC-2409", 8, 32, 120.0, 68.0, "litros"),
     ("Leche Entera Larga Vida", "LEC-2411", 2, 75, 160.0, 140.0, "litros"),
-    ("Leche Descremada", "LEC-2408", 14, -2, 50.0, 8.0, "litros"),
-    ("Leche Entera Agotada", "LEC-2407", 25, 2, 100.0, 0.0, "litros"),
-    ("Crema de Leche", "CRE-2409", 14, -3, 30.0, 12.0, "litros"),
-    ("Crema de Leche Pastelera", "CRE-2411", 2, 22, 45.0, 38.0, "litros"),
-    ("Crema de Leche Doble", "CRE-2410", 6, 3, 20.0, 6.0, "litros"),
-    ("Crema de Leche Cero", "CRE-2408", 22, 1, 30.0, 0.0, "litros"),
-    ("Queso Crema", "QCR-2409", 7, 5, 40.0, 18.0, "kilogramos"),
-    ("Queso de Maquina", "QMA-2410", 5, 8, 25.0, 7.5, "kilogramos"),
-    ("Ricota Fresca Magra", "RIC-2410", 8, 20, 20.0, 16.0, "kilogramos"),
+    ("Leche Descremada", "LEC-2408", 14, 40, 50.0, 8.0, "litros"),
+    ("Leche Entera Agotada", "LEC-2407", 25, 35, 100.0, 0.0, "litros"),
+    ("Crema de Leche", "CRE-2409", 14, -2, 30.0, 12.0, "litros"),
+    ("Crema de Leche Pastelera", "CRE-2411", 2, 28, 45.0, 38.0, "litros"),
+    ("Crema de Leche Doble", "CRE-2410", 6, 30, 20.0, 6.0, "litros"),
+    ("Crema de Leche Cero", "CRE-2408", 22, 25, 30.0, 0.0, "litros"),
+    ("Queso Crema", "QCR-2409", 7, 35, 40.0, 18.0, "kilogramos"),
+    ("Queso de Maquina", "QMA-2410", 5, 6, 25.0, 7.5, "kilogramos"),
+    ("Ricota Fresca Magra", "RIC-2410", 8, 28, 20.0, 16.0, "kilogramos"),
     ("Queso Barra Tybo", "QTY-2411", 2, 45, 60.0, 52.0, "kilogramos"),
-    ("Queso Sardo Rallado", "QSA-2408", 22, -2, 15.0, 3.5, "kilogramos"),
-    ("Queso de Maquina Historico", "QMA-2407", 35, 2, 30.0, 0.0, "kilogramos"),
-    ("Levadura Fresca", "LEV-2409", 6, 3, 20.0, 9.5, "kilogramos"),
-    ("Levadura Prensada Calsa", "LEV-2411", 2, 16, 35.0, 30.0, "kilogramos"),
+    ("Queso Sardo Rallado", "QSA-2408", 22, 60, 15.0, 3.5, "kilogramos"),
+    ("Queso de Maquina Historico", "QMA-2407", 35, 30, 30.0, 0.0, "kilogramos"),
+    ("Levadura Fresca", "LEV-2409", 6, 4, 20.0, 9.5, "kilogramos"),
+    ("Levadura Prensada Calsa", "LEV-2411", 2, 24, 35.0, 30.0, "kilogramos"),
     ("Levadura Seca Instantanea", "LSI-2409", 15, 300, 25.0, 18.0, "kilogramos"),
-    ("Levadura Fresca Lote Anterior", "LEV-2408", 20, -2, 15.0, 3.0, "kilogramos"),
-    ("Levadura Agotada", "LEV-2407", 30, 2, 20.0, 0.0, "kilogramos"),
+    ("Levadura Fresca Lote Anterior", "LEV-2408", 20, 26, 15.0, 3.0, "kilogramos"),
+    ("Levadura Agotada", "LEV-2407", 30, 25, 20.0, 0.0, "kilogramos"),
     ("Sal Fina", "SAL-2407", 60, 365, 50.0, 42.0, "kilogramos"),
     ("Sal Entrefina Parrillera", "SAL-2409", 15, 365, 30.0, 25.0, "kilogramos"),
     ("Dulce de Leche Repostero", "DDL-2409", 10, 90, 80.0, 55.0, "kilogramos"),
-    ("Dulce de Leche Repostero Vacalin", "DDL-2411", 4, 6, 50.0, 15.0, "kilogramos"),
-    ("Dulce de Leche Familiar", "DDL-2408", 35, -4, 25.0, 4.0, "kilogramos"),
-    ("Dulce de Leche Lote Cero", "DDL-2407", 50, 20, 40.0, 0.0, "kilogramos"),
+    ("Dulce de Leche Repostero Vacalin", "DDL-2411", 4, 75, 50.0, 15.0, "kilogramos"),
+    ("Dulce de Leche Familiar", "DDL-2408", 35, 60, 25.0, 4.0, "kilogramos"),
+    ("Dulce de Leche Lote Cero", "DDL-2407", 50, 45, 40.0, 0.0, "kilogramos"),
     ("Chocolate Cobertura Semiamargo", "CHO-2408", 20, 180, 40.0, 26.0, "kilogramos"),
     ("Gotas de Chocolate Blanco", "CHB-2408", 22, 190, 25.0, 17.0, "kilogramos"),
     ("Cacao Amargo en Polvo", "CAC-2408", 25, 270, 20.0, 14.5, "kilogramos"),
-    ("Chocolate Cobertura con Leche", "CHL-2410", 10, 5, 30.0, 7.0, "kilogramos"),
-    ("Chocolate Blanco Barra", "CHB-2407", 40, -3, 20.0, 3.5, "kilogramos"),
+    ("Chocolate Cobertura con Leche", "CHL-2410", 10, 120, 30.0, 7.0, "kilogramos"),
+    ("Chocolate Blanco Barra", "CHB-2407", 40, 110, 20.0, 3.5, "kilogramos"),
     ("Chocolate Cobertura Cero", "CHO-2407", 55, 60, 35.0, 0.0, "kilogramos"),
     ("Aceite de Girasol", "ACE-2408", 25, 200, 60.0, 38.0, "litros"),
-    ("Aceite de Girasol Alto Oleico", "ACE-2411", 5, 4, 30.0, 6.0, "litros"),
+    ("Aceite de Girasol Alto Oleico", "ACE-2411", 5, 160, 30.0, 6.0, "litros"),
     ("Esencia de Vainilla", "VAI-2407", 45, 300, 4000.0, 2600.0, "mililitros"),
-    ("Esencia de Vainilla Repostera", "VAI-2411", 4, 6, 1000.0, 250.0, "mililitros"),
+    ("Esencia de Vainilla Repostera", "VAI-2411", 4, 210, 1000.0, 250.0, "mililitros"),
     ("Polvo de Hornear", "PHO-2408", 20, 240, 8000.0, 5800.0, "gramos"),
-    ("Polvo Leudante Especial", "PHO-2411", 5, 5, 2000.0, 400.0, "gramos"),
+    ("Polvo Leudante Especial", "PHO-2411", 5, 180, 2000.0, 400.0, "gramos"),
     ("Canela Molida", "CAN-2407", 40, 280, 6000.0, 4100.0, "gramos"),
     ("Membrillo", "MEM-2409", 8, 120, 50.0, 36.0, "kilogramos"),
-    ("Dulce de Membrillo en Pan", "MEM-2411", 3, 5, 30.0, 7.0, "kilogramos"),
-    ("Jamon Cocido", "JAM-2410", 10, -1, 15.0, 5.0, "kilogramos"),
-    ("Jamon Cocido Primera Calidad", "JAM-2411", 2, 20, 25.0, 20.0, "kilogramos"),
-    ("Jamon Cocido Feteado", "JAM-2410B", 6, 3, 10.0, 2.5, "kilogramos"),
-    ("Jamon Cocido Lote Terminado", "JAM-2408", 25, 2, 15.0, 0.0, "kilogramos"),
+    ("Dulce de Membrillo en Pan", "MEM-2411", 3, 95, 30.0, 7.0, "kilogramos"),
+    ("Jamon Cocido", "JAM-2410", 10, 28, 15.0, 5.0, "kilogramos"),
+    ("Jamon Cocido Primera Calidad", "JAM-2411", 2, 32, 25.0, 20.0, "kilogramos"),
+    ("Jamon Cocido Feteado", "JAM-2410B", 6, 25, 10.0, 2.5, "kilogramos"),
+    ("Jamon Cocido Lote Terminado", "JAM-2408", 25, 30, 15.0, 0.0, "kilogramos"),
     ("Nueces Mariposa", "NUE-2408", 20, 150, 15.0, 6.5, "kilogramos"),
     ("Almendras Peladas", "ALM-2408", 25, 160, 12.0, 7.0, "kilogramos"),
     ("Pasas de Uva", "PAS-2408", 18, 180, 20.0, 12.0, "kilogramos"),
     ("Coco Rallado", "COC-2408", 22, 160, 15.0, 9.5, "kilogramos"),
     ("Almidon de Maiz", "ALM-2407", 40, 330, 40.0, 28.0, "kilogramos"),
-    ("Almidon de Maiz Especial", "ALM-2411", 4, 6, 20.0, 5.0, "kilogramos"),
+    ("Almidon de Maiz Especial", "ALM-2411", 4, 210, 20.0, 5.0, "kilogramos"),
     ("Avena Arrollada Fina", "AVE-2409", 14, 210, 35.0, 24.0, "kilogramos"),
     ("Mermelada de Frutilla", "MER-2409", 9, 120, 30.0, 19.0, "kilogramos"),
     ("Miel Pura", "MIE-2407", 35, 365, 25.0, 18.0, "kilogramos"),
@@ -858,6 +858,36 @@ def main() -> None:
                 personal_id=operador_user.legajo,
             ),
         )
+        crear_tarea(
+            db,
+            TareaCreate(
+                nombre="Sanitizacion Diaria de Mesada de Preparacion",
+                descripcion="Paso 1. Retirar residuos secos. Paso 2. Pulverizar Alcohol Isopropilico 70 Spray y secar con paño descartable.",
+                frecuencia=Frecuencia.DIARIA,
+                plan_id=plan_amasadora.id,
+                personal_id=operador_user.legajo,
+            ),
+        )
+        crear_tarea(
+            db,
+            TareaCreate(
+                nombre="Control y Limpieza Diaria de Piso de Camara",
+                descripcion="Paso 1. Barrer residuos. Paso 2. Fregar con solucion de Lavandina Concentrada 55g y Detergente Neutro Espumante.",
+                frecuencia=Frecuencia.DIARIA,
+                plan_id=plan_camara.id,
+                personal_id=operador_user.legajo,
+            ),
+        )
+        crear_tarea(
+            db,
+            TareaCreate(
+                nombre="Limpieza Diaria de Panel Frontal y Manija de Horno",
+                descripcion="Paso 1. Pulverizar Limpiavidrios Antiestatico. Paso 2. Repasar con paño limpio sin pelusa.",
+                frecuencia=Frecuencia.DIARIA,
+                plan_id=plan_horno.id,
+                personal_id=operador_user.legajo,
+            ),
+        )
 
     if adminopp_user:
         crear_tarea(
@@ -880,16 +910,68 @@ def main() -> None:
                 personal_id=adminopp_user.legajo,
             ),
         )
+    tareas_extra_diarias = [
+        (plan_heladera, "Limpieza de Estantes y Bandejas de Exhibidora", "Retirar bandejas, lavar con detergente neutro y sanitizar.", juan.legajo, [{"nombre": "Detergente Neutro Espumante", "cantidad": 0.04, "unidad": "L"}]),
+        (plan_heladera, "Sanitizacion de Termometro y Panel Digital", "Pasar toallita desinfectante sobre visor y teclas.", marcos.legajo, [{"nombre": "Toallitas Desinfectantes con Alcohol", "cantidad": 1.0, "unidad": "UN"}]),
+        (plan_heladera, "Limpieza de Zocalos y Desague de Heladera", "Retirar condensacion y sanitizar rejilla inferior.", lucia.legajo, [{"nombre": "Sanitizante Clorado Liquido", "cantidad": 0.05, "unidad": "L"}]),
+        (plan_freezer, "Control y Limpieza de Canastos Interiores", "Retirar escarcha superficial y sanitizar bordes.", lucia.legajo, [{"nombre": "Alcohol Isopropilico 70 Spray", "cantidad": 40.0, "unidad": "ML"}]),
+        (plan_freezer, "Higienizacion de Marco Superior y Bisagras", "Limpiar bisagras y burletes superiores con paño sanitizado.", diego.legajo, [{"nombre": "Toallitas Desinfectantes con Alcohol", "cantidad": 1.0, "unidad": "UN"}]),
+        (plan_freezer, "Limpieza Perimetral Externa del Freezer", "Repasar laterales y frente exterior con detergente neutro.", valentina.legajo, [{"nombre": "Detergente Neutro Espumante", "cantidad": 0.03, "unidad": "L"}]),
+        (plan_camara, "Sanitizacion de Cortina Sanitaria de PVC", "Rociar tiras de PVC con amonio cuaternario y secar.", marcos.legajo, [{"nombre": "Amonio Cuaternario 5ta Generacion", "cantidad": 0.08, "unidad": "L"}]),
+        (plan_camara, "Limpieza de Paredes Lavables de Camara", "Fregar zonas de contacto con solucion clorada diluida.", diego.legajo, [{"nombre": "Lavandina Concentrada 55g", "cantidad": 0.08, "unidad": "L"}]),
+        (plan_camara, "Desinfeccion de Manija Interna y Alarma", "Sanitizar palanca antipanico y tablero de temperatura.", martin.legajo, [{"nombre": "Alcohol Isopropilico 70 Spray", "cantidad": 35.0, "unidad": "ML"}]),
+        (plan_amasadora, "Limpieza de Espiral y Gancho Amasador", "Remover restos de masa adheridos y lavar con enzimatico.", sofia.legajo, [{"nombre": "Detergente en Polvo Enzimatico", "cantidad": 45.0, "unidad": "G"}]),
+        (plan_amasadora, "Sanitizacion de Tablero de Comando y Parada", "Limpiar botonera y protector con alcohol isopropilico.", carlos.legajo, [{"nombre": "Alcohol Isopropilico 70 Spray", "cantidad": 30.0, "unidad": "ML"}]),
+        (plan_amasadora, "Barrido y Fregado de Base de Amasadora", "Retirar harina residual de la base y fregar el piso.", martin.legajo, [{"nombre": "Detergente Neutro Espumante", "cantidad": 0.04, "unidad": "L"}]),
+        (plan_horno, "Limpieza de Bandejas y Latas de Coccion", "Retirar migas carbonizadas y desengrasar bandejas.", carlos.legajo, [{"nombre": "Desengrasante Alcalino Pesado", "cantidad": 0.08, "unidad": "L"}]),
+        (plan_horno, "Sanitizacion de Manijas y Perillas del Horno", "Desengrasar mandos y repasar con sanitizante.", valentina.legajo, [{"nombre": "Alcohol Isopropilico 70 Spray", "cantidad": 35.0, "unidad": "ML"}]),
+        (plan_horno, "Limpieza de Campana y Filtro Extractor", "Retirar grasa superficial de campana y borde exterior.", sofia.legajo, [{"nombre": "Desengrasante Alcalino Pesado", "cantidad": 0.07, "unidad": "L"}]),
+    ]
+    tareas_extra_creadas = []
+    for plan_e, nom_e, desc_e, leg_e, ins_e in tareas_extra_diarias:
+        t_e = crear_tarea(
+            db,
+            TareaCreate(
+                nombre=nom_e,
+                descripcion=desc_e,
+                frecuencia=Frecuencia.DIARIA,
+                plan_id=plan_e.id,
+                personal_id=leg_e,
+            ),
+        )
+        tareas_extra_creadas.append((plan_e, t_e, ins_e))
+
+    tareas_turno_refuerzo = [
+        (plan_heladera, "Repaso Turno Tarde de Cristales Exhibidora", "Limpiar huellas y condensacion en frente vidriado.", juan.legajo, [{"nombre": "Limpiavidrios Antiestatico", "cantidad": 35.0, "unidad": "ML"}]),
+        (plan_camara, "Control y Sanitizacion de Rejillas de Drenaje", "Aplicar sanitizante clorado en rejilla de piso.", marcos.legajo, [{"nombre": "Sanitizante Clorado Liquido", "cantidad": 0.06, "unidad": "L"}]),
+        (plan_amasadora, "Sanitizacion Intermedia entre Lotes de Masa", "Retirar residuos secos y rociar batea entre tandas.", sofia.legajo, [{"nombre": "Alcohol Isopropilico 70 Spray", "cantidad": 45.0, "unidad": "ML"}]),
+        (plan_horno, "Limpieza de Carros y Guias de Bandejas", "Remover restos secos y repasar rieles metalicos.", carlos.legajo, [{"nombre": "Detergente Neutro Espumante", "cantidad": 0.05, "unidad": "L"}]),
+        (plan_freezer, "Verificacion y Limpieza de Termografo Externo", "Limpiar carcasa y zona de lectura de temperatura.", lucia.legajo, [{"nombre": "Toallitas Desinfectantes con Alcohol", "cantidad": 1.0, "unidad": "UN"}]),
+        (plan_horno, "Repaso de Mesada Auxiliar de Salida de Horno", "Limpiar y desinfectar mesada de enfriamiento.", valentina.legajo, [{"nombre": "Amonio Cuaternario 5ta Generacion", "cantidad": 0.06, "unidad": "L"}]),
+    ]
+    tareas_refuerzo_creadas = []
+    for plan_r, nom_r, desc_r, leg_r, ins_r in tareas_turno_refuerzo:
+        t_r = crear_tarea(
+            db,
+            TareaCreate(
+                nombre=nom_r,
+                descripcion=desc_r,
+                frecuencia=Frecuencia.DIARIA,
+                plan_id=plan_r.id,
+                personal_id=leg_r,
+            ),
+        )
+        tareas_refuerzo_creadas.append((plan_r, t_r, ins_r))
     db.commit()
 
     responsables = [juan, ana, marcos, lucia, sofia, carlos, diego, valentina, martin]
     rng_graf = random.Random(2026)
     prob_por_plan = {
-        plan_horno.id: 0.95,
-        plan_amasadora.id: 0.89,
-        plan_heladera.id: 0.80,
-        plan_camara.id: 0.71,
-        plan_freezer.id: 0.62,
+        plan_horno.id: 0.96,
+        plan_amasadora.id: 0.94,
+        plan_heladera.id: 0.91,
+        plan_camara.id: 0.88,
+        plan_freezer.id: 0.85,
     }
     motivos_hist = [
         "Equipo en funcionamiento continuo o producción activa",
@@ -897,6 +979,7 @@ def main() -> None:
         "Equipo fuera de servicio o en mantenimiento preventivo",
         "Priorización operativa por urgencia sanitaria o derrame",
     ]
+    factores_periodo = [0.98, 0.91, 1.03, 0.85, 1.01, 0.94, 1.04, 0.88, 0.99, 0.93, 1.02]
 
     for offset in range(75, 0, -1):
         fecha = hoy.date() - timedelta(days=offset)
@@ -906,7 +989,8 @@ def main() -> None:
         base_dia = 1.45 if fecha.weekday() in (4, 5) else (0.65 if fecha.weekday() == 1 else 1.0)
         onda = 0.78 + 0.44 * ((offset * 13 % 11) / 10.0)
         factor_consumo = round(base_dia * onda * rng_graf.uniform(0.75, 1.35), 2)
-        factor_dia_cump = rng_graf.uniform(0.65, 1.12) if (offset % 5 != 0) else rng_graf.uniform(0.45, 0.72)
+        factor_semana = factores_periodo[(offset // 7) % len(factores_periodo)]
+        factor_dia_cump = factor_semana * (rng_graf.uniform(0.95, 1.04) if (offset % 11 != 0) else rng_graf.uniform(0.82, 0.91))
 
         items_del_dia = [
             (
@@ -945,6 +1029,29 @@ def main() -> None:
                 ]
             ),
         ]
+
+        for plan_e, t_e, ins_e in tareas_extra_creadas:
+            ins_escalados = [
+                {
+                    "nombre": x["nombre"],
+                    "cantidad": round(x["cantidad"] * factor_consumo, 2) if x["unidad"] in ("L", "KG") else round(x["cantidad"] * factor_consumo, 1),
+                    "unidad": x["unidad"],
+                }
+                for x in ins_e
+            ]
+            items_del_dia.append((plan_e, t_e, ins_escalados))
+
+        cant_refuerzo = rng_graf.randint(1, len(tareas_refuerzo_creadas))
+        for plan_r, t_r, ins_r in tareas_refuerzo_creadas[:cant_refuerzo]:
+            ins_escalados = [
+                {
+                    "nombre": x["nombre"],
+                    "cantidad": round(x["cantidad"] * factor_consumo, 2) if x["unidad"] in ("L", "KG") else round(x["cantidad"] * factor_consumo, 1),
+                    "unidad": x["unidad"],
+                }
+                for x in ins_r
+            ]
+            items_del_dia.append((plan_r, t_r, ins_escalados))
 
         if offset % 7 in (0, 3):
             items_del_dia.append((
@@ -1019,79 +1126,60 @@ def main() -> None:
         db.add(checklist)
     db.commit()
 
-    checklist_hoy_marcos = generar_checklist(db, ChecklistGenerar(responsable_legajo=marcos.legajo, fecha=date.today()))
-    if checklist_hoy_marcos.items:
-        completar_tarea(
-            db,
-            checklist_hoy_marcos.id,
-            checklist_hoy_marcos.items[0].id,
-            CompletarTareaSchema(
-                responsable_legajo=marcos.legajo,
-                insumos_utilizados=[
-                    InsumoUtilizadoPlaceholder(nombre="Lavandina Concentrada 55g", cantidad=0.35, unidad="L"),
-                    InsumoUtilizadoPlaceholder(nombre="Detergente Neutro Espumante", cantidad=0.15, unidad="L"),
-                ],
-            ),
-        )
-
-    checklist_hoy_juan = generar_checklist(db, ChecklistGenerar(responsable_legajo=juan.legajo, fecha=date.today()))
-    if checklist_hoy_juan.items:
-        completar_tarea(
-            db,
-            checklist_hoy_juan.id,
-            checklist_hoy_juan.items[0].id,
-            CompletarTareaSchema(
-                responsable_legajo=juan.legajo,
-                insumos_utilizados=[
-                    InsumoUtilizadoPlaceholder(nombre="Alcohol Isopropilico 70 Spray", cantidad=200.0, unidad="ML"),
-                    InsumoUtilizadoPlaceholder(nombre="Toallitas Desinfectantes con Alcohol", cantidad=2.0, unidad="UN"),
-                ],
-            ),
-        )
-
-    if operador_user:
-        checklist_hoy_op = generar_checklist(db, ChecklistGenerar(responsable_legajo=operador_user.legajo, fecha=date.today()))
-        if len(checklist_hoy_op.items) >= 2:
+    insumos_hoy_por_defecto = [
+        InsumoUtilizadoPlaceholder(nombre="Alcohol Isopropilico 70 Spray", cantidad=90.0, unidad="ML"),
+        InsumoUtilizadoPlaceholder(nombre="Detergente Neutro Espumante", cantidad=0.08, unidad="L"),
+    ]
+    chk_hoy_martin = None
+    for resp_hoy in [marcos, juan, lucia, sofia, carlos, diego, valentina, martin]:
+        try:
+            chk_hoy = generar_checklist(db, ChecklistGenerar(responsable_legajo=resp_hoy.legajo, fecha=date.today()))
+        except Exception:
+            continue
+        if resp_hoy.legajo == martin.legajo:
+            chk_hoy_martin = chk_hoy
+        for idx_hoy, it_hoy in enumerate(chk_hoy.items):
+            if resp_hoy.legajo == martin.legajo and idx_hoy == len(chk_hoy.items) - 1:
+                continue
             completar_tarea(
                 db,
-                checklist_hoy_op.id,
-                checklist_hoy_op.items[0].id,
+                chk_hoy.id,
+                it_hoy.id,
                 CompletarTareaSchema(
-                    responsable_legajo=operador_user.legajo,
-                    insumos_utilizados=[
-                        InsumoUtilizadoPlaceholder(nombre="Alcohol Isopropilico 70 Spray", cantidad=150.0, unidad="ML"),
-                        InsumoUtilizadoPlaceholder(nombre="Toallitas Desinfectantes con Alcohol", cantidad=1.0, unidad="UN"),
-                    ],
+                    responsable_legajo=resp_hoy.legajo,
+                    insumos_utilizados=insumos_hoy_por_defecto,
                 ),
             )
-            item_no_realizado = checklist_hoy_op.items[1]
-            item_no_realizado.estado = EstadoTareaItem.NO_REALIZADO
-            item_no_realizado.motivo_no_realizado = "Equipo en funcionamiento continuo o producción activa"
-            db.commit()
 
-            item_hist = ChecklistItemHistorial(
-                item_id=item_no_realizado.id,
-                fecha_hora=datetime.now() - timedelta(minutes=45),
-                accion="NO_REALIZADO",
-                detalle="Marcada como no realizada por operador: Equipo en funcionamiento continuo o producción activa",
-            )
-            db.add(item_hist)
+    if chk_hoy_martin and chk_hoy_martin.items:
+        item_no_realizado = chk_hoy_martin.items[-1]
+        item_no_realizado.estado = EstadoTareaItem.NO_REALIZADO
+        item_no_realizado.motivo_no_realizado = "Equipo en funcionamiento continuo o producción activa"
+        db.commit()
 
-            reasignacion_demo = ReasignacionPendiente(
-                item_origen_id=item_no_realizado.id,
-                checklist_origen_id=checklist_hoy_op.id,
-                nuevo_responsable_legajo=carlos.legajo,
-                plan_id=item_no_realizado.plan_id,
-                nombre_plan=item_no_realizado.nombre_plan,
-                tarea_id=item_no_realizado.tarea_id,
-                nombre_tarea=item_no_realizado.nombre_tarea,
-                descripcion_tarea=item_no_realizado.descripcion_tarea,
-                frecuencia=item_no_realizado.frecuencia,
-                fecha_origen=date.today(),
-                motivo="Reasignacion operativa para turno tarde",
-            )
-            db.add(reasignacion_demo)
-            db.commit()
+        item_hist = ChecklistItemHistorial(
+            item_id=item_no_realizado.id,
+            fecha_hora=datetime.now() - timedelta(minutes=45),
+            accion="NO_REALIZADO",
+            detalle="Marcada como no realizada: Equipo en funcionamiento continuo o producción activa",
+        )
+        db.add(item_hist)
+
+        reasignacion_demo = ReasignacionPendiente(
+            item_origen_id=item_no_realizado.id,
+            checklist_origen_id=chk_hoy_martin.id,
+            nuevo_responsable_legajo=carlos.legajo,
+            plan_id=item_no_realizado.plan_id,
+            nombre_plan=item_no_realizado.nombre_plan,
+            tarea_id=item_no_realizado.tarea_id,
+            nombre_tarea=item_no_realizado.nombre_tarea,
+            descripcion_tarea=item_no_realizado.descripcion_tarea,
+            frecuencia=item_no_realizado.frecuencia,
+            fecha_origen=date.today(),
+            motivo="Reasignacion operativa para turno tarde",
+        )
+        db.add(reasignacion_demo)
+        db.commit()
 
     motivos_seed = [
         "Falta de insumo químico o desinfectante requerido",
@@ -1128,8 +1216,8 @@ def main() -> None:
         version="1.0",
         file=pdf_poes,
         descripcion="Procedimientos de limpieza y desinfeccion de superficies en contacto con alimentos",
-        fecha_vigencia=hoy.date() - timedelta(days=180),
-        fecha_vencimiento=hoy.date() - timedelta(days=8),
+        fecha_vigencia=hoy.date() - timedelta(days=90),
+        fecha_vencimiento=hoy.date() + timedelta(days=95),
         responsable_legajo=ana.legajo,
     )
 
@@ -1141,8 +1229,8 @@ def main() -> None:
         version="1.0",
         file=pdf_mip,
         descripcion="Programa de monitoreo, cebaderas, trampas de luz y barreras fisicas",
-        fecha_vigencia=hoy.date() - timedelta(days=90),
-        fecha_vencimiento=hoy.date() + timedelta(days=5),
+        fecha_vigencia=hoy.date() - timedelta(days=60),
+        fecha_vencimiento=hoy.date() + timedelta(days=75),
         responsable_legajo=ana.legajo,
     )
 
@@ -1182,15 +1270,15 @@ def main() -> None:
     )
 
     planes_cal = [
-        ("Heladera Exhibidora", 180, 210),
-        ("Horno Convector", 180, 195),
-        ("Freezer Deposito", 180, 172),
-        ("Termometro Pinche", 30, 26),
-        ("Balanza Digital de Cuadra", 180, 174),
+        ("Heladera Exhibidora", 180, 45),
+        ("Horno Convector", 180, 60),
+        ("Freezer Deposito", 180, 75),
+        ("Termometro Pinche", 30, 24),
+        ("Balanza Digital de Cuadra", 180, 50),
         ("Camara Frigorifica", 90, 20),
         ("Amasadora Industrial", 365, 90),
         ("Balanza de Precision", 90, 30),
-        ("Batidora Planetaria", 365, 175),
+        ("Batidora Planetaria", 365, 110),
     ]
     for nombre_equipo, periodicidad, dias_desde in planes_cal:
         equipo = db.query(Equipo).filter(Equipo.nombre == nombre_equipo).one()
@@ -1224,21 +1312,11 @@ def main() -> None:
     cat_bpm = crear_categoria(db, CategoriaIncidenteCreate(nombre="Conducta y Buenas Prácticas", descripcion="Incumplimiento de indumentaria, cofia, higiene de manos o protocolos sanitarios"))
 
     incidentes_data = [
-        ("Se detecto una perdida de agua debajo de la bacha del sector de lavado.", EstadoIncidente.PENDIENTE, 0.25, juan, None, None, None, TipoIncidente.EDILICIO, cat_edil.id),
-        ("El cable de conexion de la batidora planetaria presenta desgaste exterior.", EstadoIncidente.PENDIENTE, 0.5, sofia, None, None, None, TipoIncidente.EQUIPAMIENTO, cat_equip.id),
-        ("La balanza digital de cuadra muestra fluctuaciones de cero.", EstadoIncidente.PENDIENTE, 0.8, carlos, None, None, None, TipoIncidente.EQUIPAMIENTO, cat_equip.id),
-        ("La heladera exhibidora marca 9 grados, por encima del limite permitido.", EstadoIncidente.PENDIENTE, 2.0, lucia, None, None, None, TipoIncidente.EQUIPAMIENTO, cat_equip.id),
-        ("Desvio en la medicion de humedad en camara de fermentacion de cuadra.", EstadoIncidente.EN_REVISION, 1.5, marcos, None, None, None, TipoIncidente.EQUIPAMIENTO, cat_equip.id),
-        ("Derrame accidental de aceite vegetal sobre el suelo del deposito.", EstadoIncidente.EN_REVISION, 2.5, diego, None, None, None, TipoIncidente.LIMPIEZA, cat_hig.id),
-        ("Se encontro un envase de crema de leche abierto y sin rotular en la camara.", EstadoIncidente.EN_REVISION, 4.0, sofia, None, None, None, TipoIncidente.MATERIA_PRIMA, cat_mat.id),
-        ("Cerradura del deposito secundario de quimicos trabada y sin llave de repuesto.", EstadoIncidente.PENDIENTE, 5.0, juan, None, None, None, TipoIncidente.EDILICIO, cat_edil.id),
-        ("El termometro digital de la camara frigorifica no enciende ni registra.", EstadoIncidente.REABIERTO, 6.0, lucia, None, None, "El reemplazo temporal volvio a apagarse repentinamente.", TipoIncidente.EQUIPAMIENTO, cat_equip.id),
-        ("Mancha de grasa persistente en base de la sobadora tras sanitizacion.", EstadoIncidente.REABIERTO, 7.0, martin, None, None, "Se observo nuevo goteo tras uso continuo en turno tarde.", TipoIncidente.LIMPIEZA, cat_hig.id),
+        ("Se detecto una perdida leve de agua debajo de la bacha del sector de lavado.", EstadoIncidente.PENDIENTE, 1.0, juan, None, None, None, TipoIncidente.EDILICIO, cat_edil.id),
+        ("Desvio menor en la medicion de humedad en camara de fermentacion de cuadra.", EstadoIncidente.EN_REVISION, 3.0, marcos, None, None, None, TipoIncidente.EQUIPAMIENTO, cat_equip.id),
         ("Falta de jabon antibacterial en el lavamanos de la cocina.", EstadoIncidente.CERRADO, 9.0, marcos, ana, "Se repuso el jabon antibacterial y se agrego control al checklist diario.", None, TipoIncidente.LIMPIEZA, cat_hig.id),
-        ("Presencia de insectos cerca de la puerta del deposito.", EstadoIncidente.CERRADO, 15.0, juan, ana, "Se contrato fumigacion y se coloco cortina de aire en la puerta.", None, TipoIncidente.PLAGAS, cat_plagas.id),
-        ("Un empleado ingreso a produccion sin cofia reglamentaria.", EstadoIncidente.DESCARTADO, 20.0, sofia, ana, "Se realizo apercibimiento y capacitacion verbal sobre BPM.", None, TipoIncidente.CONDUCTA, cat_bpm.id),
-        ("Envase de desengrasante con rotulo secundario semiborrado.", EstadoIncidente.CERRADO, 25.0, marcos, ana, "Se reimprimio y coloco etiqueta normalizada segun norma SGA.", None, TipoIncidente.LIMPIEZA, cat_hig.id),
-        ("Luminaria del sector cuadra con parpadeo constante.", EstadoIncidente.CERRADO, 30.0, carlos, laura, "Se reemplazo el tubo LED estanco por mantenimiento interno.", None, TipoIncidente.EDILICIO, cat_edil.id),
+        ("Envase de desengrasante con rotulo secundario semiborrado.", EstadoIncidente.CERRADO, 21.0, marcos, ana, "Se reimprimio y coloco etiqueta normalizada segun norma SGA.", None, TipoIncidente.LIMPIEZA, cat_hig.id),
+        ("Luminaria del sector cuadra con parpadeo constante.", EstadoIncidente.CERRADO, 28.0, carlos, laura, "Se reemplazo el tubo LED estanco por mantenimiento interno.", None, TipoIncidente.EDILICIO, cat_edil.id),
     ]
 
     plantillas_inc_hist = [
@@ -1251,7 +1329,7 @@ def main() -> None:
         ("Goteo en valvula de desague de bacha principal.", TipoIncidente.EDILICIO, cat_edil.id, "Se cambio junta y se probo estanqueidad."),
         ("Variacion en peso de balanza de precision previo a control.", TipoIncidente.EQUIPAMIENTO, cat_equip.id, "Se ajusto tara y se programo verificacion externa."),
     ]
-    cantidades_por_mes_atras = [(1, 5), (2, 11), (3, 3), (4, 8), (5, 4)]
+    cantidades_por_mes_atras = [(1, 2), (2, 3), (3, 1), (4, 2), (5, 1)]
     for meses_atras, cant_m in cantidades_por_mes_atras:
         for k_inc in range(cant_m):
             desc_h, tipo_h, cat_h, acc_h = plantillas_inc_hist[(meses_atras * 3 + k_inc) % len(plantillas_inc_hist)]
@@ -1288,18 +1366,18 @@ def main() -> None:
         return UploadFile(file=io.BytesIO(contenido), filename=f"{titulo.lower().replace(' ', '_')}.pdf")
 
     certificados = [
-        (marcos, t_manip, -12, True),
-        (sofia, t_hs, -25, True),
-        (carlos, t_libreta, -5, True),
-        (juan, t_libreta, 8, False),
-        (lucia, t_libreta, 4, True),
-        (diego, t_manip, 10, True),
+        (marcos, t_manip, 120, True),
+        (sofia, t_hs, 165, True),
+        (carlos, t_libreta, 95, True),
+        (juan, t_libreta, 85, False),
+        (lucia, t_libreta, 8, True),
+        (diego, t_manip, 110, True),
         (juan, t_manip, 180, True),
         (ana, t_manip, 270, True),
         (ana, t_curso, 90, True),
-        (marcos, t_hs, 45, False),
+        (marcos, t_hs, 65, False),
         (lucia, t_curso, 350, True),
-        (sofia, t_manip, 30, False),
+        (sofia, t_manip, 130, False),
         (laura, t_libreta, 200, True),
         (laura, t_hs, 150, True),
         (valentina, t_manip, 310, True),
@@ -1323,7 +1401,7 @@ def main() -> None:
         tipo=TipoControlAmbiental.PLAGAS,
         periodicidad_dias=30,
         observaciones="Servicio periódico realizado por Fumigaciones Ambientales SRL. Cebaderas operativas y sin novedades.",
-        fecha_realizacion_inicial=hoy.date() - timedelta(days=10),
+        fecha_realizacion_inicial=hoy.date() - timedelta(days=8),
         file=pdf_amb_plagas,
     )
 
@@ -1333,7 +1411,7 @@ def main() -> None:
         tipo=TipoControlAmbiental.AGUA,
         periodicidad_dias=180,
         observaciones="Muestreo de red y pozo apto para consumo humano segun CAA Articulo 982.",
-        fecha_realizacion_inicial=hoy.date() - timedelta(days=175),
+        fecha_realizacion_inicial=hoy.date() - timedelta(days=40),
         file=pdf_amb_agua,
     )
 
@@ -1343,7 +1421,7 @@ def main() -> None:
         tipo=TipoControlAmbiental.TANQUE,
         periodicidad_dias=180,
         observaciones="Limpieza de sedimentos, lavado a presion y cloracion de cisternas y tanques elevados.",
-        fecha_realizacion_inicial=hoy.date() - timedelta(days=190),
+        fecha_realizacion_inicial=hoy.date() - timedelta(days=65),
         file=pdf_amb_tanque,
     )
 
@@ -2629,6 +2707,25 @@ def main() -> None:
         calcular_desde_nutricion_producto(db, prod_rotulo.id, usuario=marcos)
         obtener_o_crear_borrador(db, prod_rotulo.id)
         autocompletar_datos_borrador(db, prod_rotulo.id, usuario=marcos)
+
+    from src.produccion.services import construir_snapshot_rotulado_lote
+    cache_snapshots_prod = {}
+    for lote_seed in db.query(LoteProduccion).all():
+        if lote_seed.rotulado_snapshot_json:
+            continue
+        pid = lote_seed.producto_id
+        if pid not in cache_snapshots_prod:
+            raw_snap = construir_snapshot_rotulado_lote(db, pid, lote_seed.codigo, version_receta_id=lote_seed.version_receta_id)
+            cache_snapshots_prod[pid] = json.loads(raw_snap) if raw_snap else None
+        base_snap = cache_snapshots_prod.get(pid)
+        if base_snap:
+            snap_lote = dict(base_snap)
+            snap_lote["codigo_lote"] = lote_seed.codigo
+            snap_lote["fecha_snapshot"] = datetime.combine(lote_seed.fecha, datetime.min.time()).isoformat()
+            if isinstance(snap_lote.get("rotulo"), dict):
+                snap_lote["rotulo"] = {**snap_lote["rotulo"], "lote": lote_seed.codigo}
+            lote_seed.rotulado_snapshot_json = json.dumps(snap_lote, ensure_ascii=False)
+    db.commit()
 
     from src.insumos.migraciones import migrar_columnas_nutricionales_insumos
     migrar_columnas_nutricionales_insumos(db)

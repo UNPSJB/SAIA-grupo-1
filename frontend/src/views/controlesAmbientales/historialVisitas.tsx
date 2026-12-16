@@ -10,6 +10,8 @@ import {
   DialogFooter,
   DialogClose,
 } from "../../components/ui/dialog";
+import { Paginacion } from "../../components/ui/paginacion";
+import { usePaginacion } from "../../components/ui/usePaginacion";
 import "../../styles/formularioAlta.css";
 
 interface ModalHistorialVisitasProps {
@@ -119,6 +121,18 @@ export const ModalHistorialVisitas: React.FC<ModalHistorialVisitasProps> = ({
     setModalArchivoAbierto(false);
   };
 
+  const {
+    itemsPaginados: visitasPaginadas,
+    paginaActual,
+    setPaginaActual,
+    filasPorPagina,
+    setFilasPorPagina,
+    totalRegistros,
+    totalPaginas,
+    indiceInicio,
+    indiceFin,
+  } = usePaginacion(visitas, 10);
+
   if (!isOpen || !controlId) return null;
 
   return (
@@ -166,7 +180,7 @@ export const ModalHistorialVisitas: React.FC<ModalHistorialVisitasProps> = ({
                       </td>
                     </tr>
                   ) : (
-                    visitas.map((v) => (
+                    visitasPaginadas.map((v) => (
                       <tr key={v.id}>
                         <td style={{ fontWeight: 600 }}>{formatearFecha(v.fecha_realizacion)}</td>
                         <td>{formatearFecha(v.fecha_proximo_vencimiento)}</td>
@@ -199,6 +213,19 @@ export const ModalHistorialVisitas: React.FC<ModalHistorialVisitasProps> = ({
                 </tbody>
               </table>
             </div>
+            {totalRegistros > 0 && (
+              <Paginacion
+                paginaActual={paginaActual}
+                totalPaginas={totalPaginas}
+                totalRegistros={totalRegistros}
+                filasPorPagina={filasPorPagina}
+                indiceInicio={indiceInicio}
+                indiceFin={indiceFin}
+                onCambiarPagina={setPaginaActual}
+                onCambiarFilasPorPagina={setFilasPorPagina}
+                etiqueta="visitas"
+              />
+            )}
           </div>
 
           <div className="modal-footer">

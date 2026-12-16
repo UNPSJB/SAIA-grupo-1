@@ -799,6 +799,14 @@ def _crear_lote_desde_checklist_completado(
         if ins_obj:
             nuevo_lote.insumos.append(InsumoLote(insumo=ins_obj, cantidad=round(cant_usada, 3)))
 
+    from src.produccion.services import construir_snapshot_rotulado_lote
+    nuevo_lote.rotulado_snapshot_json = construir_snapshot_rotulado_lote(
+        db,
+        producto.id,
+        nuevo_lote.codigo,
+        version_receta_id=checklist.version_receta_id,
+    )
+
     checklist.lote_produccion_id = nuevo_lote.id
     db.flush()
 
@@ -940,7 +948,7 @@ def completar_etapa_checklist(
 
     db.flush()
     todos_completos = all(
-        it.estado in (EstadoEtapaRecetaItem.REALIZADO, EstadoEtapaRecetaItem.NO_REALIZADO)
+        it.estado == EstadoEtapaRecetaItem.REALIZADO
         for it in checklist.items
     )
     if todos_completos and checklist.id_producto and checklist.lote_produccion_id is None:
@@ -958,38 +966,6 @@ def completar_etapa_checklist(
     db.refresh(item)
     return item
 
-
-def marcar_etapa_no_realizada(
-    db: Session,
-    checklist_id: int,
-    item_id: int,
-    datos: schemas.MarcarEtapaNoRealizadaSchema,
-    operario_legajo: int,
-) -> ChecklistRecetaItem:
-    checklist = obtener_checklist_receta(db, checklist_id)
-    if checklist.estado in (
-        EstadoGeneralRecetaChecklist.COMPLETADO,
-        EstadoGeneralRecetaChecklist.VENCIDO,
-    ):
-        raise exceptions.ChecklistNoModificable()
-
-    item = obtener_etapa_checklist(db, checklist_id, item_id)
-    if item.estado != EstadoEtapaRecetaItem.PENDIENTE:
-        raise exceptions.EtapaYaCompletada()
-
-    validar_operario_etapa(db, operario_legajo)
-
-    item.estado = EstadoEtapaRecetaItem.NO_REALIZADO
-    item.motivo_no_realizado = datos.motivo.strip()
-    item.observacion_no_realizado = (
-        datos.observacion.strip() if datos.observacion else None
-    )
-    item.responsable_legajo = operario_legajo
-    item.fecha_hora_no_realizado = datetime.now()
-
-    db.commit()
-    db.refresh(item)
-    return item
 
 def obtener_recetas_para_exportar(
     db: Session,

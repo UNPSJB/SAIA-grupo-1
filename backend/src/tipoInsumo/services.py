@@ -301,6 +301,65 @@ def actualizar_tipo_insumo(
 
     db.commit()
     db.refresh(tipo)
+
+    campos_recalculo = {
+        "cantidad_referencia",
+        "equivalencia_gramos",
+        "unidad_medida_id",
+        "unidadMedida",
+        "es_aditivo",
+        "es_edulcorante",
+        "es_cafeina",
+        "energia_kcal",
+        "energia_kj",
+        "carbohidratos",
+        "azucares_totales",
+        "azucares_anadidos",
+        "proteinas",
+        "grasas_totales",
+        "grasas_saturadas",
+        "grasas_trans",
+        "fibra_alimentaria",
+        "sodio_mg",
+    }
+    if any(c in datos_dict for c in campos_recalculo):
+        try:
+            from src.recetas.models import Receta, RecetaDetalle, VersionReceta
+            from src.nutricion.services import calcular_informacion_nutricional
+            from src.rotulado.models import BorradorRotulo
+            from src.rotulado.services import _sincronizar_tabla_nutricional_en_borrador
+            from src.producto.models import Producto
+            from src.rotulado_frontal.services import calcular_desde_nutricion_producto
+
+            producto_ids = list(
+                db.scalars(
+                    select(Receta.id_producto)
+                    .join(VersionReceta, VersionReceta.receta_id == Receta.id)
+                    .join(RecetaDetalle, RecetaDetalle.version_receta_id == VersionReceta.id)
+                    .where(
+                        Receta.activo == True,
+                        VersionReceta.es_vigente == True,
+                        RecetaDetalle.tipo_insumo_id == tipo.id,
+                    )
+                    .distinct()
+                ).all()
+            )
+            for pid in producto_ids:
+                if not pid:
+                    continue
+                try:
+                    calcular_informacion_nutricional(db, producto_id=pid)
+                    prod_obj = db.get(Producto, pid)
+                    borr = db.scalar(select(BorradorRotulo).where(BorradorRotulo.producto_id == pid))
+                    if prod_obj and borr:
+                        _sincronizar_tabla_nutricional_en_borrador(db, prod_obj, borr, recalcular=False)
+                        db.commit()
+                    calcular_desde_nutricion_producto(db, pid)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
     return tipo
 
 

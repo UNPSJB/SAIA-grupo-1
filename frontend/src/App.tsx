@@ -74,6 +74,7 @@ import { ListadoMotivos } from './views/motivos/listado';
 import { NuevoMotivo } from './views/motivos/nuevoMotivo';
 import { DetalleMotivo } from './views/motivos/verDetalle';
 import { VistaConsolidadaVencimiento } from './views/vencimientos/VistaConsolidadaVencimiento';
+import type { VistaVencimientosTab } from './views/vencimientos/VencimientosTabs';
 import { VencimientosDocumentos } from './views/documentos/vencimientosDocumentos';
 import './styles/dashboard.css';
 import { AcercaDeNosotros } from './views/vistaPublica/AcercaDeNosotros';
@@ -197,8 +198,8 @@ function Aplicacion() {
   const [vistaChecklist, setVistaChecklist] = useState<VistaChecklist>('listado');
   const [checklistSeleccionado, setChecklistSeleccionado] = useState<number | null>(null);
   const [vistaIncidentesAdmin, setVistaIncidentesAdmin] = useState<'abiertos' | 'historial' | 'estadisticas' | 'categorias' | 'nuevo'>('abiertos');
-  const [vistaVencimientos, setVistaVencimientos] = useState<'consolidado' | 'personal' | 'documentos'>('consolidado');
-  const [origenVencimientos, setOrigenVencimientos] = useState<'consolidado' | 'personal' | 'documentos' | null>(null);
+  const [vistaVencimientos, setVistaVencimientos] = useState<VistaVencimientosTab>('consolidado');
+  const [origenVencimientos, setOrigenVencimientos] = useState<VistaVencimientosTab | null>(null);
 
   const [vistaPlanCalibracion, setVistaPlanCalibracion] = useState<VistaPlanCalibracion>('listado');
   const [planCalibracionSeleccionado, setPlanCalibracionSeleccionado] = useState<number | null>(null);
@@ -247,6 +248,7 @@ function Aplicacion() {
 
   const [vistaProductos, setVistaProductos] = useState<VistaProductos>('listado');
   const [productoSeleccionado, setProductoSeleccionado] = useState<number | null>(null);
+  const [origenSubvistaProducto, setOrigenSubvistaProducto] = useState<'listado' | 'detalle'>('listado');
 
   const [vistaPublicaHabilitada, setVistaPublicaHabilitada] = useState(false);
   const [qrUrlPublica, setQrUrlPublica] = useState<string | null>(null);
@@ -391,7 +393,7 @@ interface RegistroVencimientoRef {
   const irAlRegistroDeVencimiento = async (v: RegistroVencimientoRef) => {
     const origen = v.origen || v.tipo;
     const refId = v.referenciaId ?? v.referencia_id ?? null;
-    setOrigenVencimientos('consolidado');
+    setOrigenVencimientos(vistaVencimientos);
     if (origen === 'personal') {
       const [apellido, nombre] = (v.responsable ?? '').split(', ');
       setModulo('personas');
@@ -420,7 +422,9 @@ interface RegistroVencimientoRef {
             setModulo('insumos');
             return;
           }
-        } catch {}
+        } catch {
+          volverAListadoInsumos();
+        }
       }
       volverAListadoInsumos();
       setModulo('insumos');
@@ -485,7 +489,9 @@ interface RegistroVencimientoRef {
       if (origen === 'tipoInsumo_detalle') {
         setModulo('insumos');
       }
-    } catch {}
+    } catch {
+      return;
+    }
   };
 
   const volverAListadoQuimicos = () => {
@@ -573,6 +579,12 @@ interface RegistroVencimientoRef {
                   ? 'Vencimientos de Personal'
                   : origenVencimientos === 'documentos'
                   ? 'Vencimientos de Documentos'
+                  : origenVencimientos === 'equipo'
+                  ? 'Vencimientos de Calibraciones'
+                  : origenVencimientos === 'ambiental'
+                  ? 'Vencimientos de Controles Sanitarios'
+                  : origenVencimientos === 'insumo'
+                  ? 'Vencimientos de Insumos'
                   : 'Todos los Vencimientos'}
               </button>
               <span className="dashboard-breadcrumb-separador">/</span>
@@ -617,6 +629,12 @@ interface RegistroVencimientoRef {
                 ? 'Vencimientos de Personal'
                 : vistaVencimientos === 'documentos'
                 ? 'Vencimientos de Documentos'
+                : vistaVencimientos === 'equipo'
+                ? 'Vencimientos de Calibraciones'
+                : vistaVencimientos === 'ambiental'
+                ? 'Vencimientos de Controles Sanitarios'
+                : vistaVencimientos === 'insumo'
+                ? 'Vencimientos de Insumos'
                 : 'Todos los Vencimientos'}
             </span>
           ) : modulo === 'planDeCalibracion' ? (
@@ -800,7 +818,9 @@ const irANotificacion = async (notif: NotificacionItem) => {
             setModulo('insumos');
             return;
           }
-        } catch {}
+        } catch {
+          volverAListadoInsumos();
+        }
       }
       cambiarModulo('insumos');
       return;
@@ -954,24 +974,14 @@ const irANotificacion = async (notif: NotificacionItem) => {
             />
           )
         ) : modulo === 'vencimientos' ? (
-          vistaVencimientos === 'consolidado' ? (
-            <VistaConsolidadaVencimiento
-              key={`consolidado-${filtroConsolidadoOrigen}-${filtroConsolidadoEstado}`}
-              onIrAlRegistro={irAlRegistroDeVencimiento}
-              onVerSoloPersonal={() => setVistaVencimientos('personal')}
-              onVerSoloDocumentos={() => setVistaVencimientos('documentos')}
-              filtroOrigenInicial={filtroConsolidadoOrigen}
-              filtroEstadoInicial={filtroConsolidadoEstado}
-            />
-          ) : vistaVencimientos === 'personal' ? (
+          vistaVencimientos === 'personal' ? (
             <ListadoCertificados
               key={`certificados-${filtroCertificadosInicial}`}
               onVerPersona={irACertificadosDePersona}
-              onVerConsolidado={() => setVistaVencimientos('consolidado')}
-              onVerSoloDocumentos={() => setVistaVencimientos('documentos')}
+              onCambiarVista={setVistaVencimientos}
               filtroEstadoInicial={filtroCertificadosInicial}
             />
-          ) : (
+          ) : vistaVencimientos === 'documentos' ? (
             <VencimientosDocumentos
               key={`documentos-venc-${filtroDocumentosVencInicial}`}
               onVerDocumento={(id) => {
@@ -980,9 +990,18 @@ const irANotificacion = async (notif: NotificacionItem) => {
                 setDocumentoSeleccionado(id);
                 setVistaDocumentos('detalle');
               }}
-              onVerConsolidado={() => setVistaVencimientos('consolidado')}
-              onVerSoloPersonal={() => setVistaVencimientos('personal')}
+              onCambiarVista={setVistaVencimientos}
               filtroEstadoInicial={filtroDocumentosVencInicial}
+            />
+          ) : (
+            <VistaConsolidadaVencimiento
+              key={`${vistaVencimientos}-${filtroConsolidadoOrigen}-${filtroConsolidadoEstado}`}
+              onIrAlRegistro={irAlRegistroDeVencimiento}
+              vistaActiva={vistaVencimientos}
+              onCambiarVista={setVistaVencimientos}
+              origenFijo={vistaVencimientos === 'consolidado' ? undefined : vistaVencimientos}
+              filtroOrigenInicial={vistaVencimientos === 'consolidado' ? filtroConsolidadoOrigen : undefined}
+              filtroEstadoInicial={filtroConsolidadoEstado}
             />
           )
         ) : modulo === 'insumos' ? (
@@ -1395,7 +1414,7 @@ const irANotificacion = async (notif: NotificacionItem) => {
             <NuevoLote
               onVerLote={verLote}
               onChecklistGenerado={(chkId) => {
-                setModulo('checklistReceta');
+                setModulo('checklistRecetas');
                 setChecklistRecetaSeleccionado(chkId);
                 setVistaChecklistReceta('detalle');
               }}
@@ -1590,10 +1609,12 @@ const irANotificacion = async (notif: NotificacionItem) => {
               }}
               onIngredientesClick={(id) => {
                 setProductoSeleccionado(id);
+                setOrigenSubvistaProducto('listado');
                 setVistaProductos('ingredientes');
               }}
               onBorradorRotuloClick={(id) => {
                 setProductoSeleccionado(id);
+                setOrigenSubvistaProducto('listado');
                 setVistaProductos('borradorRotulo');
               }}
             />
@@ -1608,23 +1629,27 @@ const irANotificacion = async (notif: NotificacionItem) => {
               onCancel={() => setVistaProductos('listado')}
               onGestionarIngredientes={(id) => {
                 setProductoSeleccionado(id);
+                setOrigenSubvistaProducto('detalle');
                 setVistaProductos('ingredientes');
               }}
               onVerBorradorRotulo={(id) => {
                 setProductoSeleccionado(id);
+                setOrigenSubvistaProducto('detalle');
                 setVistaProductos('borradorRotulo');
               }}
             />
           ) : vistaProductos === 'ingredientes' && productoSeleccionado ? (
             <OrdenarIngredientes
               productoId={productoSeleccionado}
-              onVolver={() => setVistaProductos('detalle')}
+              onVolver={() => setVistaProductos(origenSubvistaProducto)}
+              textoVolver={origenSubvistaProducto === 'listado' ? 'Volver al listado' : 'Volver al producto'}
               onPrevisualizarBorrador={() => setVistaProductos('borradorRotulo')}
             />
           ) : vistaProductos === 'borradorRotulo' && productoSeleccionado ? (
             <BorradorRotulo
               productoId={productoSeleccionado}
-              onVolver={() => setVistaProductos('detalle')}
+              onVolver={() => setVistaProductos(origenSubvistaProducto)}
+              textoVolver={origenSubvistaProducto === 'listado' ? 'Volver al listado' : 'Volver al producto'}
               onIrAIngredientes={() => setVistaProductos('ingredientes')}
             />
           ) : (

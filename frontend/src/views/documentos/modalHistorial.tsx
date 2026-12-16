@@ -2,6 +2,8 @@ import { useAlertaOperacion } from '../../contexto/AlertaOperacionContext';
 import React, { useEffect, useState } from "react";
 import type { VersionItem } from "./tipos";
 import { apiFetch } from "../../api/client";
+import { Paginacion } from "../../components/ui/paginacion";
+import { usePaginacion } from "../../components/ui/usePaginacion";
 import "./documentos.css";
 
 interface ModalHistorialProps {
@@ -69,6 +71,18 @@ export const ModalHistorialVersiones: React.FC<ModalHistorialProps> = ({
 
     cargarHistorial();
   }, [isOpen, documentoId, orden]);
+
+  const {
+    itemsPaginados: versionesPaginadas,
+    paginaActual,
+    setPaginaActual,
+    filasPorPagina,
+    setFilasPorPagina,
+    totalRegistros,
+    totalPaginas,
+    indiceInicio,
+    indiceFin,
+  } = usePaginacion(versiones, 10);
 
   if (!isOpen || !documentoId) return null;
 
@@ -175,7 +189,7 @@ export const ModalHistorialVersiones: React.FC<ModalHistorialProps> = ({
                     </td>
                   </tr>
                 ) : (
-                  versiones.map((v) => {
+                  versionesPaginadas.map((v) => {
                     const pesoStr = formatearPeso(v.tamanio_bytes, v.tamanio_formateado);
                     return (
                       <tr key={v.id} style={{ backgroundColor: v.es_vigente ? "var(--color-exito-bg)" : "inherit" }}>
@@ -243,6 +257,19 @@ export const ModalHistorialVersiones: React.FC<ModalHistorialProps> = ({
               </tbody>
             </table>
           </div>
+          {totalRegistros > 0 && (
+            <Paginacion
+              paginaActual={paginaActual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              filasPorPagina={filasPorPagina}
+              indiceInicio={indiceInicio}
+              indiceFin={indiceFin}
+              onCambiarPagina={setPaginaActual}
+              onCambiarFilasPorPagina={setFilasPorPagina}
+              etiqueta="versiones"
+            />
+          )}
         </div>
 
         <div className="modal-footer">

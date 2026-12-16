@@ -1,6 +1,7 @@
 from datetime import date, datetime
-from typing import List, Optional
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, UniqueConstraint
+import json
+from typing import Any, Dict, List, Optional
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.insumos.models import Insumo
 from src.models import ModeloBase
@@ -23,6 +24,9 @@ class LoteProduccion(ModeloBase):
     checklist_receta_id: Mapped[Optional[int]] = mapped_column(
         Integer, index=True, nullable=True
     )
+    rotulado_snapshot_json: Mapped[Optional[str]] = mapped_column(
+        Text, nullable=True, default=None
+    )
     creado_en: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
     producto: Mapped[Producto] = relationship(lazy="joined")
@@ -37,8 +41,17 @@ class LoteProduccion(ModeloBase):
 
     @property
     def editable(self) -> bool:
-        """Solo se le pueden agregar o quitar insumos el mismo día del lote; después queda de solo lectura."""
         return self.fecha >= date.today()
+
+    @property
+    def rotulado_snapshot(self) -> Optional[Dict[str, Any]]:
+        if not self.rotulado_snapshot_json:
+            return None
+        try:
+            data = json.loads(self.rotulado_snapshot_json)
+            return data if isinstance(data, dict) else None
+        except Exception:
+            return None
 
 
 class InsumoLote(ModeloBase):

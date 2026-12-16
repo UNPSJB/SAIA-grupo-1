@@ -121,7 +121,7 @@
   padding: 1.25rem 1.5rem;
   border: 1px solid var(--color-borde);
   border-radius: 10px;
-  background-color: var(--color-fondo);
+  background-color: var(--color-superficie);
   font-size: 0.9rem;
 }
 
@@ -132,6 +132,7 @@
 
 .lote-detalle-datos dd {
   margin: 0;
+  color: var(--color-texto);
 }
 
 .lote-detalle-titulo {

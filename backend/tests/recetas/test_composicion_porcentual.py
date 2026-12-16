@@ -229,7 +229,7 @@ def test_aviso_cuando_falta_equivalencia_en_unidades(session: Session):
             detalles=[
                 schemas.RecetaDetalleCreate(
                     nombre="Base",
-                    ingrediente_id=ins_harina.id,
+                    tipo_insumo_id=t_harina.id,
                     cantidad=500.0,
                     unidad_medida="gramos",
                     es_aditivo=False,
@@ -237,7 +237,7 @@ def test_aviso_cuando_falta_equivalencia_en_unidades(session: Session):
                 ),
                 schemas.RecetaDetalleCreate(
                     nombre="Decorado",
-                    ingrediente_id=ins_sin_eq.id,
+                    tipo_insumo_id=t_sin_eq.id,
                     cantidad=3.0,
                     unidad_medida="unidades",
                     es_aditivo=False,

@@ -12,7 +12,7 @@ from src.controlesAmbientales.services import (
     eliminar_control_ambiental,
     listar_controles,
     obtener_control,
-    obtener_controles_para_csv,
+    obtener_controles_para_exportar,
     reactivar_control_ambiental,
     registrar_visita_control,
     validar_y_guardar_certificado,
@@ -237,7 +237,7 @@ def test_reactivar_control_ambiental(session: Session):
     assert control.activo is True
 
 
-def test_obtener_controles_para_csv(session: Session):
+def test_obtener_controles_para_exportar(session: Session):
     hoy = date.today()
     c_vencido = crear_control_ambiental(session, TipoControlAmbiental.PLAGAS, 30)
     c_vencido.fecha_vencimiento = hoy - timedelta(days=5)
@@ -253,22 +253,22 @@ def test_obtener_controles_para_csv(session: Session):
 
     session.commit()
 
-    csv_todos = obtener_controles_para_csv(session)
+    csv_todos = obtener_controles_para_exportar(session)
     assert len(csv_todos) == 3
 
-    csv_vencidos = obtener_controles_para_csv(session, filtro_estado="VENCIDOS")
+    csv_vencidos = obtener_controles_para_exportar(session, filtro_estado="VENCIDOS")
     assert len(csv_vencidos) == 1
     assert csv_vencidos[0]["id"] == c_vencido.id
 
-    csv_proximos = obtener_controles_para_csv(session, filtro_estado="PROXIMOS")
+    csv_proximos = obtener_controles_para_exportar(session, filtro_estado="PROXIMOS")
     assert len(csv_proximos) == 1
     assert csv_proximos[0]["id"] == c_proximo.id
 
-    csv_al_dia = obtener_controles_para_csv(session, filtro_estado="AL_DIA")
+    csv_al_dia = obtener_controles_para_exportar(session, filtro_estado="AL_DIA")
     assert len(csv_al_dia) == 1
     assert csv_al_dia[0]["id"] == c_al_dia.id
 
-    csv_tipo = obtener_controles_para_csv(session, tipo=TipoControlAmbiental.AGUA.value)
+    csv_tipo = obtener_controles_para_exportar(session, tipo=TipoControlAmbiental.AGUA.value)
     assert len(csv_tipo) == 1
     assert csv_tipo[0]["id"] == c_proximo.id
 

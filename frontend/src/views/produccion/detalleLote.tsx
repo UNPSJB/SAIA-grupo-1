@@ -138,6 +138,111 @@ export const DetalleLote: React.FC<DetalleLoteProps> = ({ loteId, onVolver }) =>
         </table>
       </div>
 
+      {lote.rotulado_snapshot && (
+        <div
+          style={{
+            marginTop: '1.5rem',
+            padding: '1.25rem',
+            borderRadius: '10px',
+            border: '1px solid var(--color-borde)',
+            backgroundColor: 'var(--color-superficie)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
+            <h2 className="lote-detalle-titulo" style={{ margin: 0 }}>
+              Constancia Histórica de Rótulo y Nutrición
+            </h2>
+            <span style={{ fontSize: '0.78rem', color: 'var(--color-texto-sec)' }}>
+              Registro congelado al elaborar este lote (inmutable ante cambios posteriores)
+            </span>
+          </div>
+
+          <dl className="lote-detalle-datos" style={{ marginBottom: '1rem' }}>
+            {lote.rotulado_snapshot.receta && (
+              <>
+                <dt>Receta / Versión aplicada</dt>
+                <dd>
+                  {lote.rotulado_snapshot.receta.nombre}
+                  {lote.rotulado_snapshot.receta.version != null
+                    ? ` (V${lote.rotulado_snapshot.receta.version})`
+                    : ''}
+                </dd>
+              </>
+            )}
+            {lote.rotulado_snapshot.rotulo?.contenido_neto && (
+              <>
+                <dt>Contenido Neto</dt>
+                <dd>{lote.rotulado_snapshot.rotulo.contenido_neto}</dd>
+              </>
+            )}
+            {lote.rotulado_snapshot.rotulo?.porcion && (
+              <>
+                <dt>Porción declarada</dt>
+                <dd>
+                  {lote.rotulado_snapshot.rotulo.porcion}
+                  {lote.rotulado_snapshot.rotulo.porciones_por_envase
+                    ? ` (${lote.rotulado_snapshot.rotulo.porciones_por_envase} porciones por envase)`
+                    : ''}
+                </dd>
+              </>
+            )}
+            {lote.rotulado_snapshot.rotulo?.lista_ingredientes_texto && (
+              <>
+                <dt>Ingredientes declarados</dt>
+                <dd>{lote.rotulado_snapshot.rotulo.lista_ingredientes_texto}</dd>
+              </>
+            )}
+            {lote.rotulado_snapshot.rotulo?.texto_alergenos && (
+              <>
+                <dt>Alérgenos</dt>
+                <dd>
+                  {lote.rotulado_snapshot.rotulo.texto_alergenos}
+                  {lote.rotulado_snapshot.rotulo.texto_puede_contener
+                    ? ` ${lote.rotulado_snapshot.rotulo.texto_puede_contener}`
+                    : ''}
+                </dd>
+              </>
+            )}
+            {lote.rotulado_snapshot.rotulo?.octogonos && lote.rotulado_snapshot.rotulo.octogonos.length > 0 && (
+              <>
+                <dt>Sellos Ley 27.642</dt>
+                <dd>
+                  {lote.rotulado_snapshot.rotulo.octogonos.map((o) => o.texto).join(' · ')}
+                </dd>
+              </>
+            )}
+          </dl>
+
+          {lote.rotulado_snapshot.rotulo?.filas_tabla_nutricional &&
+            lote.rotulado_snapshot.rotulo.filas_tabla_nutricional.length > 0 && (
+              <div className="tabla-wrapper">
+                <table className="tabla-custom">
+                  <thead>
+                    <tr>
+                      <th>Nutriente</th>
+                      <th>Por 100 g</th>
+                      <th>Por porción ({lote.rotulado_snapshot.rotulo.porcion || '-'})</th>
+                      <th>% VD</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lote.rotulado_snapshot.rotulo.filas_tabla_nutricional.map((fila) => (
+                      <tr key={fila.nutriente}>
+                        <td style={{ paddingLeft: fila.es_subitem ? '1.5rem' : undefined, fontWeight: fila.es_subitem ? 400 : 600 }}>
+                          {fila.nutriente}
+                        </td>
+                        <td>{fila.por_100g || '-'}</td>
+                        <td>{fila.por_porcion || '-'}</td>
+                        <td>{fila.porcentaje_vd || '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+        </div>
+      )}
+
       <div className="form-acciones">
         <button type="button" className="btn-cancelar" onClick={onVolver}>
           Volver al historial

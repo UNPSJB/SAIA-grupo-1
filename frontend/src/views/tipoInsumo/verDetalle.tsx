@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import '../../styles/formularioAlta.css';
 import { apiFetch } from '../../api/client';
 import { ConfirmAlertDialog, ErrorAlertDialog } from '../../components/ui/alert-dialog';
+import { Paginacion } from '../../components/ui/paginacion';
+import { usePaginacion } from '../../components/ui/usePaginacion';
 import type { LoteInsumoHistorico, TipoInsumoDetalle } from './tipos';
 
 interface VerDetalleTipoInsumoProps {
@@ -60,6 +62,19 @@ export const VerDetalleTipoInsumo: React.FC<VerDetalleTipoInsumoProps> = ({
   useEffect(() => {
     cargarDetalle();
   }, [cargarDetalle]);
+
+  const lotes = detalle?.lotes_historicos || detalle?.lotes || [];
+  const {
+    itemsPaginados: lotesPaginados,
+    paginaActual,
+    setPaginaActual,
+    filasPorPagina,
+    setFilasPorPagina,
+    totalRegistros,
+    totalPaginas,
+    indiceInicio,
+    indiceFin,
+  } = usePaginacion(lotes);
 
   const abrirConfirmacionEliminarLote = (lote: LoteInsumoHistorico) => {
     setLoteAEliminar(lote);
@@ -168,8 +183,6 @@ export const VerDetalleTipoInsumo: React.FC<VerDetalleTipoInsumoProps> = ({
       </div>
     );
   }
-
-  const lotes = detalle.lotes_historicos || detalle.lotes || [];
 
   return (
     <div className="modulo-container">
@@ -283,7 +296,7 @@ export const VerDetalleTipoInsumo: React.FC<VerDetalleTipoInsumoProps> = ({
       <h2 style={{ fontSize: '1.15rem', marginTop: '20px', marginBottom: '12px' }}>Historial de Lotes Recibidos</h2>
 
       <div className="tabla-wrapper" style={{ overflowX: 'auto' }}>
-        <table className="tabla-custom tabla-insumos">
+        <table className="tabla-custom tabla-compacta tabla-insumos">
           <thead>
             <tr>
               <th>Lote</th>
@@ -305,7 +318,7 @@ export const VerDetalleTipoInsumo: React.FC<VerDetalleTipoInsumoProps> = ({
                 </td>
               </tr>
             ) : (
-              lotes.map((lote) => (
+              lotesPaginados.map((lote) => (
                 <tr key={lote.id} style={{ opacity: lote.activo ? 1 : 0.6 }}>
                   <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{lote.lote}</td>
                   <td>{lote.nombre}</td>
@@ -356,6 +369,20 @@ export const VerDetalleTipoInsumo: React.FC<VerDetalleTipoInsumoProps> = ({
           </tbody>
         </table>
       </div>
+
+      {totalRegistros > 0 && (
+        <Paginacion
+          paginaActual={paginaActual}
+          totalPaginas={totalPaginas}
+          totalRegistros={totalRegistros}
+          filasPorPagina={filasPorPagina}
+          indiceInicio={indiceInicio}
+          indiceFin={indiceFin}
+          onCambiarPagina={setPaginaActual}
+          onCambiarFilasPorPagina={setFilasPorPagina}
+          etiqueta="lotes"
+        />
+      )}
 
       <ConfirmAlertDialog
         open={dialogEliminarAbierto}

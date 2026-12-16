@@ -4,6 +4,8 @@ import type { PlanDeCalibracionConId } from '../planDeCalibracion/tipos';
 import { VerCalibracion } from './verCalibracionEcha';
 import { apiFetch } from '../../api/client';
 import { Dialog, DialogContent } from '../../components/ui/dialog';
+import { Paginacion } from '../../components/ui/paginacion';
+import { usePaginacion } from '../../components/ui/usePaginacion';
 
 interface ListadoCalibracionesProps {
   planID?: number | null;
@@ -62,6 +64,26 @@ export const ListadoCalibracionesRealizadas: React.FC<ListadoCalibracionesProps>
     }
   }, [planID]);
 
+  const terminoBusqueda = busqueda.trim().toLowerCase();
+  const calibracionesFiltradas = (planCalibracion?.calibraciones_realizadas ?? []).filter((c) => {
+    if (!terminoBusqueda) return true;
+    const fechaTxt = formatDate(c.fecha_d_realizacion).toLowerCase();
+    const archivoTxt = obtenerTipoArchivo(c.formato_archivo).toLowerCase();
+    return fechaTxt.includes(terminoBusqueda) || archivoTxt.includes(terminoBusqueda);
+  });
+
+  const {
+    itemsPaginados: calibracionesPaginadas,
+    paginaActual,
+    setPaginaActual,
+    filasPorPagina,
+    setFilasPorPagina,
+    totalRegistros,
+    totalPaginas,
+    indiceInicio,
+    indiceFin,
+  } = usePaginacion(calibracionesFiltradas);
+
   return (
     <div className="modulo-container">
       <div className="listado-top-bar">
@@ -97,7 +119,7 @@ export const ListadoCalibracionesRealizadas: React.FC<ListadoCalibracionesProps>
                   Cargando ejecuciones...
                 </td>
               </tr>
-            ) : planCalibracion?.calibraciones_realizadas?.length === 0 ? (
+            ) : calibracionesFiltradas.length === 0 ? (
               <tr>
                 <td colSpan={3} style={{ textAlign: 'center', padding: '2rem' }}>
                   {busqueda
@@ -106,7 +128,7 @@ export const ListadoCalibracionesRealizadas: React.FC<ListadoCalibracionesProps>
                 </td>
               </tr>
             ) : (
-              planCalibracion?.calibraciones_realizadas?.map((c) => (
+              calibracionesPaginadas.map((c) => (
                 <tr key={c.id}>
                   <td style={{ fontWeight: 500 }}>{formatDate(c.fecha_d_realizacion)}</td>
                   <td>
@@ -146,6 +168,20 @@ export const ListadoCalibracionesRealizadas: React.FC<ListadoCalibracionesProps>
           </tbody>
         </table>
       </div>
+
+      {totalRegistros > 0 && (
+        <Paginacion
+          paginaActual={paginaActual}
+          totalPaginas={totalPaginas}
+          totalRegistros={totalRegistros}
+          filasPorPagina={filasPorPagina}
+          indiceInicio={indiceInicio}
+          indiceFin={indiceFin}
+          onCambiarPagina={setPaginaActual}
+          onCambiarFilasPorPagina={setFilasPorPagina}
+          etiqueta="calibraciones"
+        />
+      )}
 
       <div className="form-acciones">
         <button type="button" className="btn-cancelar" onClick={onCancel}>

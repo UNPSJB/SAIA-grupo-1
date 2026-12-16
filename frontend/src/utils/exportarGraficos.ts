@@ -273,7 +273,6 @@ const renderizarGraficoEnCanvas = async (
       ctx.fillText(item.etiqueta, lx + 15, cursorY + 1);
       lx += ctx.measureText(item.etiqueta).width + 32;
     }
-    cursorY += altoLeyenda;
   }
 
   // Pie con marca temporal

@@ -4,6 +4,8 @@ import '../../styles/rotulado.css';
 import { calcularDesdeNutricion, listarCalculos, obtenerEstadoModulo, obtenerParametrosSellosVigentes } from './api';
 import { DetalleEvaluacion } from './DetalleEvaluacion';
 import { ListaSellos } from './Octogono';
+import { Paginacion } from '../../components/ui/paginacion';
+import { usePaginacion } from '../../components/ui/usePaginacion';
 import {
   ETIQUETA_ESTADO_FISICO,
   NUTRIENTES,
@@ -54,6 +56,18 @@ export const RotuladoProducto: React.FC<RotuladoProductoProps> = ({ productoId }
       cancelado = true;
     };
   }, [productoId]);
+
+  const {
+    itemsPaginados: calculosPaginados,
+    paginaActual,
+    setPaginaActual,
+    filasPorPagina,
+    setFilasPorPagina,
+    totalRegistros,
+    totalPaginas,
+    indiceInicio,
+    indiceFin,
+  } = usePaginacion(calculos, 10);
 
   if (moduloActivo === false || (moduloActivo === null && !cargando)) return null;
 
@@ -183,7 +197,7 @@ export const RotuladoProducto: React.FC<RotuladoProductoProps> = ({ productoId }
                     </tr>
                   </thead>
                   <tbody>
-                    {calculos.map((c) => {
+                    {calculosPaginados.map((c) => {
                       const leyendas = leyendasDeSellos(c);
                       const abierto = detalleAbierto === c.id;
                       return (
@@ -227,6 +241,19 @@ export const RotuladoProducto: React.FC<RotuladoProductoProps> = ({ productoId }
                   </tbody>
                 </table>
               </div>
+              {totalRegistros > 0 && (
+                <Paginacion
+                  paginaActual={paginaActual}
+                  totalPaginas={totalPaginas}
+                  totalRegistros={totalRegistros}
+                  filasPorPagina={filasPorPagina}
+                  indiceInicio={indiceInicio}
+                  indiceFin={indiceFin}
+                  onCambiarPagina={setPaginaActual}
+                  onCambiarFilasPorPagina={setFilasPorPagina}
+                  etiqueta="cálculos"
+                />
+              )}
             </div>
           )}
         </>

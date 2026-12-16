@@ -4,6 +4,8 @@ import { DatosNutricionalesModal } from "./DatosNutricionalesModal";
 import { DetalleLote } from "../produccion/detalleLote";
 import "../../styles/formularioAlta.css";
 import { apiFetch } from "../../api/client";
+import { Paginacion } from "../../components/ui/paginacion";
+import { usePaginacion } from "../../components/ui/usePaginacion";
 
 interface VerInsumoProps {
   insumo: InsumoConId;
@@ -57,6 +59,19 @@ export default function VerInsumo({ insumo, onEditarClick, onVolver, textoVolver
       cancelado = true;
     };
   }, [insumo.id]);
+
+  const lotesProduccionLista = trazabilidad?.lotes_produccion ?? [];
+  const {
+    itemsPaginados: lotesProduccionPaginados,
+    paginaActual,
+    setPaginaActual,
+    filasPorPagina,
+    setFilasPorPagina,
+    totalRegistros,
+    totalPaginas,
+    indiceInicio,
+    indiceFin,
+  } = usePaginacion(lotesProduccionLista);
 
   const renderBadge = (estado?: string | null) => {
     switch (estado) {
@@ -272,7 +287,7 @@ export default function VerInsumo({ insumo, onEditarClick, onVolver, textoVolver
                 </td>
               </tr>
             ) : (
-              detalle.lotes_produccion.map((lp) => (
+              lotesProduccionPaginados.map((lp) => (
                 <tr key={lp.lote_produccion_id}>
                   <td style={{ fontWeight: 600 }}>
                     <button
@@ -303,6 +318,20 @@ export default function VerInsumo({ insumo, onEditarClick, onVolver, textoVolver
           </tbody>
         </table>
       </div>
+
+      {totalRegistros > 0 && (
+        <Paginacion
+          paginaActual={paginaActual}
+          totalPaginas={totalPaginas}
+          totalRegistros={totalRegistros}
+          filasPorPagina={filasPorPagina}
+          indiceInicio={indiceInicio}
+          indiceFin={indiceFin}
+          onCambiarPagina={setPaginaActual}
+          onCambiarFilasPorPagina={setFilasPorPagina}
+          etiqueta="lotes"
+        />
+      )}
 
       <DatosNutricionalesModal
         insumo={insumoDetalle}

@@ -48,6 +48,7 @@ export const DetalleProducto: React.FC<DetalleProductoProps> = ({
         setTablaNutricionalIncompleta(Boolean(data.tabla_incompleta));
       }
     } catch {
+      return;
     }
   };
 
@@ -331,9 +332,9 @@ export const DetalleProducto: React.FC<DetalleProductoProps> = ({
                   style={{
                     margin: "1.5rem 0",
                     padding: "1.25rem",
-                    backgroundColor: "#1e293b",
+                    backgroundColor: "var(--color-superficie)",
                     borderRadius: "8px",
-                    border: "1px solid #334155",
+                    border: "1px solid var(--color-borde)",
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
@@ -342,17 +343,17 @@ export const DetalleProducto: React.FC<DetalleProductoProps> = ({
                   }}
                 >
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontWeight: 600, fontSize: "1rem" }}>
-                      <span className="material-symbols-outlined" style={{ color: "#38bdf8", fontSize: "22px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontWeight: 600, fontSize: "1rem", color: "var(--color-texto)" }}>
+                      <span className="material-symbols-outlined" style={{ color: "var(--color-primario-texto)", fontSize: "22px" }}>
                         monitoring
                       </span>
                       <span>Información Nutricional y Cálculo Automático</span>
                       {tablaNutricionalIncompleta === true && (
                         <span
                           style={{
-                            backgroundColor: "rgba(239, 68, 68, 0.15)",
-                            color: "#f87171",
-                            border: "1px solid #ef4444",
+                            backgroundColor: "var(--color-error-bg)",
+                            color: "var(--color-error-texto)",
+                            border: "1px solid var(--color-error)",
                             padding: "2px 8px",
                             borderRadius: "4px",
                             fontSize: "12px",
@@ -369,9 +370,9 @@ export const DetalleProducto: React.FC<DetalleProductoProps> = ({
                       {tablaNutricionalIncompleta === false && (
                         <span
                           style={{
-                            backgroundColor: "rgba(34, 197, 94, 0.15)",
-                            color: "#4ade80",
-                            border: "1px solid #22c55e",
+                            backgroundColor: "var(--color-exito-bg)",
+                            color: "var(--color-exito-texto)",
+                            border: "1px solid var(--color-exito)",
                             padding: "2px 8px",
                             borderRadius: "4px",
                             fontSize: "12px",
@@ -386,7 +387,7 @@ export const DetalleProducto: React.FC<DetalleProductoProps> = ({
                         </span>
                       )}
                     </div>
-                    <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.85rem", color: "#94a3b8" }}>
+                    <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.85rem", color: "var(--color-texto-sec)" }}>
                       {tablaNutricionalIncompleta === true
                         ? "Advertencia: Existen ingredientes con datos nutricionales faltantes o sin fuente registrada."
                         : "Calcula los valores por 100g, por porción y % VD a partir de la receta y datos de ingredientes."}
@@ -395,17 +396,12 @@ export const DetalleProducto: React.FC<DetalleProductoProps> = ({
 
                   <button
                     type="button"
-                    className="btn-primario"
+                    className="btn-guardar"
                     onClick={() => setModalNutricionAbierto(true)}
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
                       gap: "6px",
-                      padding: "8px 16px",
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                      backgroundColor: "#0284c7",
                     }}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>

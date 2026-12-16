@@ -15,8 +15,8 @@
   --color-suave: #DCEBFA;              /* selector de rol y hover suave */
 
   /* Texto */
-  --color-texto: #263746;
-  --color-texto-sec: #71808C;
+  --color-texto: #1E293B;
+  --color-texto-sec: #475569;
   --color-texto-sobre-primario: #FFFFFF;
 
   /* Marca */
@@ -63,7 +63,7 @@
 
   /* Texto */
   --color-texto: #E4ECF4;
-  --color-texto-sec: #93A3B1;
+  --color-texto-sec: #A8B7C5;
   --color-texto-sobre-primario: #FFFFFF;
 
   /* Marca: el botón conserva el azul; como texto se usa una versión más clara */

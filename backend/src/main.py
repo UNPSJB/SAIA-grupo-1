@@ -76,6 +76,10 @@ async def _tarea_diaria_snapshot_vista_publica() -> None:
 @asynccontextmanager
 async def db_creation_lifespan(app: FastAPI):
     ModeloBase.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        cols_lote = {row[1] for row in conn.execute(text("PRAGMA table_info(lotes_produccion)")).fetchall()}
+        if "rotulado_snapshot_json" not in cols_lote:
+            conn.execute(text("ALTER TABLE lotes_produccion ADD COLUMN rotulado_snapshot_json TEXT"))
     with SessionLocal() as db:
         asegurar_parametros_rotulado(db)
     if ENV == "DEV":

@@ -284,6 +284,54 @@ def editar_producto(
         db.commit()
         db.refresh(db_producto)
 
+    campos_nutri_rotulo = {
+        "nombre",
+        "conservacion",
+        "aplica_rotulado",
+        "unidad_medida_id",
+        "equivalencia_gramos_unidad",
+        "cantidad_por_envase",
+        "peso_unidad_g",
+        "tamano_porcion_g",
+        "_porciones_por_envase",
+        "descripcion_porcion",
+        "medida_casera",
+        "documento_receta_id",
+    }
+    if any(c in datos_actualizar for c in campos_nutri_rotulo):
+        try:
+            from src.nutricion.services import calcular_informacion_nutricional
+            calcular_informacion_nutricional(db, producto_id=db_producto.id)
+        except Exception:
+            pass
+        try:
+            from src.rotulado.models import BorradorRotulo
+            from src.rotulado.services import (
+                _construir_contenido_neto_sugerido,
+                _sincronizar_tabla_nutricional_en_borrador,
+            )
+            borrador = (
+                db.query(BorradorRotulo)
+                .filter(BorradorRotulo.producto_id == db_producto.id)
+                .first()
+            )
+            if borrador:
+                if not borrador.denominacion_editada_manualmente:
+                    borrador.denominacion_venta = db_producto.nombre
+                if not borrador.contenido_neto_editado_manualmente:
+                    borrador.contenido_neto = _construir_contenido_neto_sugerido(db_producto)
+                if "conservacion" in datos_actualizar:
+                    borrador.instrucciones_conservacion = db_producto.conservacion
+                _sincronizar_tabla_nutricional_en_borrador(db, db_producto, borrador, recalcular=False)
+                db.commit()
+        except Exception:
+            pass
+        try:
+            from src.rotulado_frontal.services import calcular_desde_nutricion_producto
+            calcular_desde_nutricion_producto(db, db_producto.id)
+        except Exception:
+            pass
+
     db_producto.nombre_receta = _resolver_nombre_receta_producto(db, db_producto)
 
     return db_producto

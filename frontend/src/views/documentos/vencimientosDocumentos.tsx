@@ -8,6 +8,7 @@ import { ConfirmExportDialog, type FormatoExportacion } from '../../components/u
 import { ExportIcon } from '../../components/icons/ExportIcon';
 import { Paginacion } from '../../components/ui/paginacion';
 import { usePaginacion } from '../../components/ui/usePaginacion';
+import { VencimientosTabs, type VistaVencimientosTab } from '../vencimientos/VencimientosTabs';
 import '../../styles/formularioAlta.css';
 import './documentos.css';
 
@@ -16,8 +17,7 @@ type EstadoVencimiento = 'vencido' | 'proximo' | 'al_dia';
 
 interface VencimientosDocumentosProps {
   onVerDocumento?: (id: number) => void;
-  onVerConsolidado?: () => void;
-  onVerSoloPersonal?: () => void;
+  onCambiarVista?: (vista: VistaVencimientosTab) => void;
   filtroEstadoInicial?: FiltroEstado;
 }
 
@@ -35,8 +35,7 @@ const formatearFecha = (dateStr?: string | null) => {
 
 export const VencimientosDocumentos: React.FC<VencimientosDocumentosProps> = ({
   onVerDocumento,
-  onVerConsolidado,
-  onVerSoloPersonal,
+  onCambiarVista,
   filtroEstadoInicial,
 }) => {
   const { mostrarError } = useAlertaOperacion();
@@ -234,52 +233,27 @@ export const VencimientosDocumentos: React.FC<VencimientosDocumentosProps> = ({
 
   return (
     <div className="modulo-container modulo-vencimientos-container">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem', gap: '12px', flexWrap: 'wrap' }}>
         <div className="modulo-header" style={{ marginBottom: 0 }}>
           <h1>Vencimientos de Documentos</h1>
           <div className="subtitulo">01 · Control de vigencia y fechas de caducidad documental</div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px' }}>
-          {(onVerConsolidado || onVerSoloPersonal) && (
-            <div className="venc-tabs">
-              {onVerConsolidado && (
-                <button
-                  type="button"
-                  className="venc-tab"
-                  onClick={onVerConsolidado}
-                >
-                  Todos (Consolidado)
-                </button>
-              )}
-              {onVerSoloPersonal && (
-                <button
-                  type="button"
-                  className="venc-tab"
-                  onClick={onVerSoloPersonal}
-                >
-                  Solo Personal (con archivo)
-                </button>
-              )}
-              <button
-                type="button"
-                className="venc-tab venc-tab--activo"
-              >
-                Solo Documentos
-              </button>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setDialogExportarAbierto(true)}
-            className="btn-cancelar"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-          >
-            <ExportIcon /> Exportar
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setDialogExportarAbierto(true)}
+          className="btn-cancelar"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}
+        >
+          <ExportIcon /> Exportar
+        </button>
       </div>
+
+      {onCambiarVista && (
+        <div style={{ marginBottom: '1rem' }}>
+          <VencimientosTabs activa="documentos" onCambiar={onCambiarVista} />
+        </div>
+      )}
 
       <div className="venc-resumen">
         <span

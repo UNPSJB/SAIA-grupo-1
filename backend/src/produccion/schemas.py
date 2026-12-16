@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from src.produccion import exceptions
 
@@ -97,4 +97,5 @@ class LoteProduccion(BaseModel):
     creado_en: datetime
     editable: bool
     insumos: List[InsumoLote]
+    rotulado_snapshot: Optional[Dict[str, Any]] = None
     model_config = ConfigDict(from_attributes=True)

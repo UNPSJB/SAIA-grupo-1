@@ -22,12 +22,14 @@ import "../../styles/formularioAlta.css";
 interface OrdenarIngredientesProps {
   productoId: number;
   onVolver: () => void;
+  textoVolver?: string;
   onPrevisualizarBorrador?: () => void;
 }
 
 export const OrdenarIngredientes: React.FC<OrdenarIngredientesProps> = ({
   productoId,
   onVolver,
+  textoVolver = "Volver al producto",
   onPrevisualizarBorrador,
 }) => {
   const [loading, setLoading] = useState<boolean>(true);
@@ -157,7 +159,7 @@ export const OrdenarIngredientes: React.FC<OrdenarIngredientesProps> = ({
         } else {
           const func = it.funcion || "Aditivo";
           const nom = it.denominacion_rotulo || it.nombre;
-          const ins = it.numero_ins;
+          const ins = (it.numero_ins || "").trim().replace(/^ins[\s.:_-]*/i, "").trim();
           if (!ins) {
             dec = `${func} (${nom})`;
           } else if (nuevoFormato === "solo_ins") {
@@ -288,7 +290,7 @@ export const OrdenarIngredientes: React.FC<OrdenarIngredientesProps> = ({
             onClick={onVolver}
             style={{ fontSize: "0.95rem", padding: "10px 18px" }}
           >
-            Volver al producto
+            {textoVolver}
           </button>
           {onPrevisualizarBorrador && (
             <button
@@ -648,7 +650,9 @@ export const OrdenarIngredientes: React.FC<OrdenarIngredientesProps> = ({
                             </Badge>
                             {it.numero_ins && (
                               <Badge variant="outline" style={{ fontSize: "0.76rem", padding: "2px 6px" }}>
-                                INS {it.numero_ins}
+                                {/^ins\b/i.test(it.numero_ins.trim())
+                                  ? it.numero_ins.trim().toUpperCase()
+                                  : `INS ${it.numero_ins.trim()}`}
                               </Badge>
                             )}
                             {it.es_aromatizante && (
@@ -975,9 +979,6 @@ export const OrdenarIngredientes: React.FC<OrdenarIngredientesProps> = ({
               lineHeight: 1.5,
             }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: "18px", color: "#3b82f6", flexShrink: 0, marginTop: "2px" }}>
-              gavel
-            </span>
             <div>
               <strong style={{ color: "var(--color-texto)" }}>Cumplimiento Normativo (CAA Cap. V - Res. GMC 26/03):</strong>{" "}
               Los ingredientes se listan en orden decreciente de peso inicial. Los aditivos se colocan al final agrupados por su función tecnológica con su nombre completo y/o número INS según el formato seleccionado. Los aromatizantes/saborizantes se declaran obligatoriamente de forma genérica solo por su función.

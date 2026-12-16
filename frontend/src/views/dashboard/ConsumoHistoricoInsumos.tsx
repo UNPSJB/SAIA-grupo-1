@@ -6,15 +6,12 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  ComposedChart,
   Legend,
-  Line,
   PolarAngleAxis,
   PolarGrid,
   PolarRadiusAxis,
   Radar,
   RadarChart,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -106,7 +103,7 @@ export const ConsumoHistoricoInsumos: React.FC<Props> = ({
   );
   const [agrupacionTiempo, setAgrupacionTiempo] = useState<AgrupacionTiempo>('dia');
   const [unidadSeleccionada, setUnidadSeleccionada] = useState<string>('');
-  const [pestañaGrafico, setPestañaGrafico] = useState<'evolucion' | 'tipo' | 'radar' | 'pareto' | 'proveedor'>('evolucion');
+  const [pestañaGrafico, setPestañaGrafico] = useState<'evolucion' | 'tipo' | 'radar' | 'proveedor'>('evolucion');
   const [tipoGraficoEvolucion, setTipoGraficoEvolucion] = useState<'lineas' | 'barras'>('lineas');
 
   const [catalogoQuimicos, setCatalogoQuimicos] = useState<InsumoQuimico[]>([]);
@@ -231,35 +228,6 @@ export const ConsumoHistoricoInsumos: React.FC<Props> = ({
     );
   }, [datos?.movimientos, busquedaMovimiento]);
 
-  const datosParetoInsumos = useMemo(() => {
-    if (!datos?.movimientos || datos.movimientos.length === 0) return [];
-    const mapa = new Map<string, number>();
-    for (const m of datos.movimientos) {
-      const nombre = m.insumo_nombre || 'Sin nombre';
-      mapa.set(nombre, (mapa.get(nombre) || 0) + (Number(m.cantidad) || 0));
-    }
-    const ordenados = Array.from(mapa.entries())
-      .map(([nombre, cantidad]) => ({
-        nombre,
-        nombreCorto: nombre.length > 14 ? `${nombre.slice(0, 13)}…` : nombre,
-        cantidad: Math.round(cantidad * 100) / 100,
-      }))
-      .sort((a, b) => b.cantidad - a.cantidad);
-
-    const granTotal = ordenados.reduce((acc, curr) => acc + curr.cantidad, 0);
-    if (granTotal === 0) return [];
-
-    let acumulado = 0;
-    return ordenados.map((item) => {
-      acumulado += item.cantidad;
-      const porcentajeAcumulado = Math.round((acumulado / granTotal) * 1000) / 10;
-      return {
-        ...item,
-        porcentajeAcumulado,
-      };
-    });
-  }, [datos?.movimientos]);
-
   const paginacionMovimientos = usePaginacion(movimientosFiltrados, 10);
 
   const ejecutarExportacion = async (formato: FormatoExportacion) => {
@@ -334,8 +302,6 @@ export const ConsumoHistoricoInsumos: React.FC<Props> = ({
       ? `Consumo Histórico - Por Tipo de Químico (${unidadUso})`
       : pestañaGrafico === 'radar'
       ? `Consumo Histórico - Red de Araña por Tipo (${unidadUso})`
-      : pestañaGrafico === 'pareto'
-      ? `Consumo Histórico - Diagrama de Pareto 80/20 (${unidadUso})`
       : `Consumo Histórico - Por Proveedor (${unidadUso})`;
 
   const subtituloGraficoActual =
@@ -345,15 +311,11 @@ export const ConsumoHistoricoInsumos: React.FC<Props> = ({
       ? `Distribución del consumo según la función química del producto.`
       : pestañaGrafico === 'radar'
       ? `Perfil radial multicriterio del consumo de insumos químicos.`
-      : pestañaGrafico === 'pareto'
-      ? `Concentración del volumen consumido por insumo químico (corte acumulado 80%).`
       : `Comparativa de consumo acumulado según el proveedor suministrador.`;
 
   const puedeExportarGraficoActual =
     pestañaGrafico === 'radar'
       ? (datos?.por_tipo || []).length > 0
-      : pestañaGrafico === 'pareto'
-      ? datosParetoInsumos.length > 0
       : true;
 
   const ejecutarExportacionGrafico = async (formato: FormatoGrafico) => {
@@ -371,12 +333,6 @@ export const ConsumoHistoricoInsumos: React.FC<Props> = ({
                 etiqueta: `${t.etiqueta} (${t.porcentaje}%)`,
                 color: COLORES_TIPO_QUIMICO[t.clave] || '#64748b',
               }))
-            : pestañaGrafico === 'pareto'
-            ? [
-                { etiqueta: `Consumo (${unidadUso})`, color: colores.primario },
-                { etiqueta: '% Acumulado', color: '#f59e0b' },
-                { etiqueta: 'Corte 80% (Pareto)', color: '#ef4444' },
-              ]
             : undefined,
       };
       await exportarGraficos(
@@ -871,10 +827,8 @@ export const ConsumoHistoricoInsumos: React.FC<Props> = ({
               <div
                 style={{
                   display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '14px',
+                  flexDirection: 'column',
+                  gap: '12px',
                 }}
               >
                 <div>
@@ -898,13 +852,12 @@ export const ConsumoHistoricoInsumos: React.FC<Props> = ({
                       { id: 'evolucion', label: 'Evolución Temporal' },
                       { id: 'tipo', label: 'Por Tipo' },
                       { id: 'radar', label: 'Red de Araña' },
-                      { id: 'pareto', label: 'Pareto (80/20)' },
                       { id: 'proveedor', label: 'Por Proveedor' },
                     ].map((tab) => (
                       <button
                         key={tab.id}
                         type="button"
-                        onClick={() => setPestañaGrafico(tab.id as any)}
+                        onClick={() => setPestañaGrafico(tab.id as 'evolucion' | 'tipo' | 'radar' | 'proveedor')}
                         style={{
                           padding: '5px 12px',
                           fontSize: '12px',
@@ -1214,120 +1167,6 @@ export const ConsumoHistoricoInsumos: React.FC<Props> = ({
                             dot={{ r: 4, fill: '#2563eb' }}
                           />
                         </RadarChart>
-                      </ResponsiveContainer>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {pestañaGrafico === 'pareto' && (
-                <div style={{ width: '100%', minHeight: 360, height: 360, marginTop: '8px' }}>
-                  {datosParetoInsumos.length === 0 ? (
-                    <div style={{ height: '360px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-texto-sec)', fontSize: '13px' }}>
-                      Sin datos suficientes para calcular el diagrama de Pareto de insumos químicos.
-                    </div>
-                  ) : (
-                    <div ref={graficoAnalisisRef} style={{ width: '100%', height: '100%' }}>
-                      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                        <ComposedChart data={datosParetoInsumos} margin={{ top: 16, right: 36, left: 10, bottom: 65 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke={colores.borde} vertical={false} />
-                          <XAxis
-                            dataKey="nombreCorto"
-                            stroke={colores.textoSec}
-                            fontSize={11.5}
-                            tickLine={false}
-                            interval={0}
-                            angle={-25}
-                            textAnchor="end"
-                            height={60}
-                            dx={-4}
-                            dy={4}
-                          />
-                          <YAxis
-                            yAxisId="left"
-                            stroke={colores.textoSec}
-                            fontSize={11.5}
-                            tickLine={false}
-                            width={48}
-                            unit={` ${unidadUso}`}
-                            label={{
-                              value: `Consumo (${unidadUso})`,
-                              angle: -90,
-                              position: 'insideLeft',
-                              offset: 10,
-                              fill: colores.textoSec,
-                              fontSize: 11,
-                            }}
-                          />
-                          <YAxis
-                            yAxisId="right"
-                            orientation="right"
-                            domain={[0, 100]}
-                            unit="%"
-                            stroke="#f59e0b"
-                            fontSize={11.5}
-                            tickLine={false}
-                            width={46}
-                            label={{
-                              value: '% Acumulado',
-                              angle: 90,
-                              position: 'insideRight',
-                              offset: 10,
-                              fill: '#f59e0b',
-                              fontSize: 11,
-                            }}
-                          />
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: 'var(--color-superficie-elevada, #1e293b)',
-                              borderColor: 'var(--color-borde, #334155)',
-                              borderRadius: '8px',
-                              color: 'var(--color-texto, #f8fafc)',
-                            }}
-                            formatter={(val: any, name: any, item: any) => {
-                              if (name === '% Acumulado') {
-                                return [`${val}%`, '% Acumulado'];
-                              }
-                              return [`${val} ${unidadUso}`, `Consumo de ${item?.payload?.nombre || ''}`];
-                            }}
-                          />
-                          <Legend
-                            verticalAlign="top"
-                            align="right"
-                            height={30}
-                            wrapperStyle={{ fontSize: '12px' }}
-                          />
-                          <ReferenceLine
-                            yAxisId="right"
-                            y={80}
-                            stroke="#ef4444"
-                            strokeDasharray="4 4"
-                            strokeWidth={1.8}
-                            label={{
-                              value: 'Corte 80% (Pareto)',
-                              position: 'left',
-                              fill: '#ef4444',
-                              fontSize: 11,
-                              fontWeight: 600,
-                            }}
-                          />
-                          <Bar
-                            yAxisId="left"
-                            dataKey="cantidad"
-                            name={`Consumo (${unidadUso})`}
-                            fill={colores.primario}
-                            radius={[4, 4, 0, 0]}
-                          />
-                          <Line
-                            yAxisId="right"
-                            type="monotone"
-                            dataKey="porcentajeAcumulado"
-                            name="% Acumulado"
-                            stroke="#f59e0b"
-                            strokeWidth={2.5}
-                            dot={{ r: 3.5, fill: '#f59e0b' }}
-                          />
-                        </ComposedChart>
                       </ResponsiveContainer>
                     </div>
                   )}

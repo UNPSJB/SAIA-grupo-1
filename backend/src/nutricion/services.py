@@ -724,6 +724,31 @@ def obtener_informacion_nutricional_producto(
     if not info:
         return calcular_informacion_nutricional(db, producto_id)
 
+    desactualizada = False
+    if producto.tamano_porcion_g is not None and float(producto.tamano_porcion_g) > 0:
+        if abs(float(info.tamano_porcion_g or 0) - float(producto.tamano_porcion_g)) > 0.01:
+            desactualizada = True
+    if producto.porciones_por_envase is not None and float(producto.porciones_por_envase) > 0:
+        if info.porciones_por_envase is None or abs(float(info.porciones_por_envase) - float(producto.porciones_por_envase)) > 0.05:
+            desactualizada = True
+    if producto.medida_casera and info.medida_casera != producto.medida_casera:
+        desactualizada = True
+    if producto.descripcion_porcion and info.descripcion_porcion != producto.descripcion_porcion:
+        desactualizada = True
+    try:
+        receta_vig = resolver_receta_para_producto(db, producto, None)
+        ver_vig = receta_vig.version_actual if receta_vig else None
+        if ver_vig and info.version_receta_id != ver_vig.id:
+            desactualizada = True
+    except Exception:
+        pass
+
+    if desactualizada and len(incompletos) == 0:
+        try:
+            return calcular_informacion_nutricional(db, producto_id)
+        except Exception:
+            pass
+
     tabla_incompleta = bool(info.es_incompleta or len(incompletos) > 0)
     if info.es_incompleta != tabla_incompleta:
         info.es_incompleta = tabla_incompleta
@@ -978,9 +1003,8 @@ def guardar_porcion_declarada(
         producto.porciones_por_envase = datos.porciones_por_envase
     db.commit()
 
-    # Recalcular la tabla nutricional si es posible
     try:
-        return calcular_informacion_nutricional(
+        resultado = calcular_informacion_nutricional(
             db=db,
             producto_id=producto_id,
             tamano_porcion_g=datos.tamano_porcion_g,
@@ -989,6 +1013,21 @@ def guardar_porcion_declarada(
             medida_casera=medida,
             usuario_actual=usuario_actual,
         )
+        try:
+            from src.rotulado.models import BorradorRotulo
+            from src.rotulado.services import _sincronizar_tabla_nutricional_en_borrador
+            borr = db.scalar(select(BorradorRotulo).where(BorradorRotulo.producto_id == producto_id))
+            if borr:
+                _sincronizar_tabla_nutricional_en_borrador(db, producto, borr, recalcular=False)
+                db.commit()
+        except Exception:
+            pass
+        try:
+            from src.rotulado_frontal.services import calcular_desde_nutricion_producto
+            calcular_desde_nutricion_producto(db, producto_id)
+        except Exception:
+            pass
+        return resultado
     except NutricionException as e:
         info = db.scalar(
             select(InformacionNutricionalProducto).where(

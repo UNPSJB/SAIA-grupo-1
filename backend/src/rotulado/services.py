@@ -1,4 +1,5 @@
 from datetime import datetime
+import re
 from typing import Any, Dict, List, Optional
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -58,7 +59,8 @@ def formatear_declaracion_item(
         getattr(item, "denominacion_rotulo", None)
         or getattr(item, "nombre", "")
     ).strip()
-    ins = (getattr(item, "numero_ins", None) or "").strip()
+    ins_raw = (getattr(item, "numero_ins", None) or "").strip()
+    ins = re.sub(r"^ins[\s.:_-]*", "", ins_raw, flags=re.IGNORECASE).strip()
 
     if not ins:
         return f"{funcion} ({nombre_aditivo})"
@@ -723,16 +725,26 @@ def obtener_o_crear_borrador(
         ):
             borrador.contenido_neto = contenido_sugerido
             cambio = True
-        if (
-            not borrador.tabla_editada_manualmente
-            and (
+        if not borrador.tabla_editada_manualmente:
+            porc_esperada = None
+            if producto.tamano_porcion_g and float(producto.tamano_porcion_g) > 0:
+                p_num = float(producto.tamano_porcion_g)
+                p_str = str(int(p_num)) if p_num == int(p_num) else f"{p_num:.1f}"
+                porc_esperada = f"{p_str} g"
+            pe_esperadas = None
+            if producto.porciones_por_envase and float(producto.porciones_por_envase) > 0:
+                pe_num = float(producto.porciones_por_envase)
+                pe_esperadas = str(int(pe_num)) if pe_num == int(pe_num) else f"{round(pe_num, 2):g}"
+            necesita_sync = (
                 borrador.porcion is None
                 or borrador.valor_energetico_kcal is None
                 or borrador.tabla_marcada_incompleta
+                or (porc_esperada is not None and borrador.porcion != porc_esperada)
+                or (pe_esperadas is not None and borrador.porciones_por_envase != pe_esperadas)
             )
-        ):
-            _sincronizar_tabla_nutricional_en_borrador(db, producto, borrador, recalcular=True)
-            cambio = True
+            if necesita_sync:
+                _sincronizar_tabla_nutricional_en_borrador(db, producto, borrador, recalcular=True)
+                cambio = True
         if cambio:
             db.commit()
             db.refresh(borrador)
@@ -929,6 +941,11 @@ def sincronizar_rotulo_desde_receta(
             pass
         obtener_o_crear_borrador(db, producto_id)
         autocompletar_datos_borrador(db, producto_id, usuario=usuario)
+        try:
+            from src.rotulado_frontal.services import calcular_desde_nutricion_producto
+            calcular_desde_nutricion_producto(db, producto_id, usuario=usuario)
+        except Exception:
+            pass
 
 
 def calcular_octogonos_e12(
@@ -1011,44 +1028,68 @@ def calcular_octogonos_e12(
         az_anad = borrador.azucares_anadidos or 0.0
         sodio_mg = borrador.sodio or 0.0
 
-        from src.rotulado_frontal.services import obtener_parametros_sellos_vigentes, UNIDADES_LIQUIDAS
+        from src.rotulado_frontal.constants import EstadoFisico, Nutriente
+        from src.rotulado_frontal.motor import evaluar_con_parametros_y_agregados
+        from src.rotulado_frontal.services import (
+            detectar_agregados_producto,
+            obtener_parametros_sellos_vigentes,
+            UNIDADES_LIQUIDAS,
+        )
+
+        info_nut_100 = None
+        if sess is not None and borrador.producto_id is not None:
+            from src.nutricion.models import InformacionNutricionalProducto
+            info_nut_100 = sess.scalar(
+                select(InformacionNutricionalProducto).where(
+                    InformacionNutricionalProducto.producto_id == borrador.producto_id
+                )
+            )
+
+        if info_nut_100 is not None:
+            kcal_100 = float(info_nut_100.energia_kcal_100g or 0.0)
+            gt_100 = float(info_nut_100.grasas_totales_100g or 0.0)
+            gs_100 = float(info_nut_100.grasas_saturadas_100g or 0.0)
+            az_anad_100 = float(info_nut_100.azucares_anadidos_100g or 0.0)
+            sodio_mg_100 = float(info_nut_100.sodio_mg_100g or 0.0)
+        else:
+            porcion_ref = float(getattr(borrador, "porcion_cantidad", None) or 0.0)
+            escala_100 = (100.0 / porcion_ref) if porcion_ref > 0 else 1.0
+            kcal_100 = float(kcal) * escala_100
+            gt_100 = float(gt) * escala_100
+            gs_100 = float(gs) * escala_100
+            az_anad_100 = float(az_anad) * escala_100
+            sodio_mg_100 = float(sodio_mg) * escala_100
 
         params_s = obtener_parametros_sellos_vigentes(sess) if sess is not None else None
-        f_carb = float(params_s.factor_kcal_carbohidratos) if params_s else 4.0
-        f_grasa = float(params_s.factor_kcal_grasas) if params_s else 9.0
-        u_az = float(params_s.umbral_azucares_pct) / 100.0 if params_s else 0.10
-        u_gt = float(params_s.umbral_grasas_totales_pct) / 100.0 if params_s else 0.30
-        u_gs = float(params_s.umbral_grasas_saturadas_pct) / 100.0 if params_s else 0.10
-        u_sodio_rel = float(params_s.umbral_sodio_mg_por_kcal) if params_s else 1.0
-        u_sodio_abs = float(params_s.umbral_sodio_max_100g) if params_s else 300.0
-        u_cal_sol = float(params_s.umbral_calorias_solido_100g) if params_s else 275.0
-        u_cal_liq = float(params_s.umbral_calorias_liquido_100ml) if params_s else 25.0
-
         unidad_prod = ""
         if borrador.producto is not None:
             unidad_prod = str(getattr(borrador.producto, "unidadMedida", "") or "").strip().lower()
         es_liquido = unidad_prod in {u.lower() for u in UNIDADES_LIQUIDAS}
-        u_cal = u_cal_liq if es_liquido else u_cal_sol
+        estado_fisico = EstadoFisico.LIQUIDO if es_liquido else EstadoFisico.SOLIDO
 
-        exceso_az = (
-            (az_anad * f_carb >= kcal * u_az) if (kcal > 0 and az_anad > 0) else False
+        agregados = (
+            detectar_agregados_producto(sess, borrador.producto_id)
+            if (sess is not None and borrador.producto_id is not None)
+            else None
         )
-        exceso_gt = (
-            (gt * f_grasa >= kcal * u_gt) if (kcal > 0 and gt > 0) else False
+        valores_eval = {
+            Nutriente.ENERGIA_KCAL: kcal_100,
+            Nutriente.AZUCARES_ANADIDOS: az_anad_100,
+            Nutriente.GRASAS_TOTALES: gt_100,
+            Nutriente.GRASAS_SATURADAS: gs_100,
+            Nutriente.SODIO_MG: sodio_mg_100,
+        }
+        codigos_sellos, _ = evaluar_con_parametros_y_agregados(
+            params_s,
+            valores_eval,
+            estado_fisico,
+            agregados=agregados,
         )
-        exceso_gs = (
-            (gs * f_grasa >= kcal * u_gs) if (kcal > 0 and gs > 0) else False
-        )
-        exceso_sodio = (
-            (((sodio_mg / kcal) >= u_sodio_rel and kcal > 0) or (sodio_mg >= u_sodio_abs))
-            if sodio_mg > 0
-            else False
-        )
-        exceso_cal = (
-            (kcal >= u_cal and (exceso_az or exceso_gt or exceso_gs))
-            if kcal > 0
-            else False
-        )
+        exceso_az = "EXCESO_AZUCARES" in codigos_sellos
+        exceso_gt = "EXCESO_GRASAS_TOTALES" in codigos_sellos
+        exceso_gs = "EXCESO_GRASAS_SATURADAS" in codigos_sellos
+        exceso_sodio = "EXCESO_SODIO" in codigos_sellos
+        exceso_cal = "EXCESO_CALORIAS" in codigos_sellos
 
         tiene_edulc = borrador.contiene_edulcorantes
         tiene_caf = borrador.contiene_cafeina
@@ -1475,8 +1516,9 @@ def calcular_declaracion_alergenos(db: Session, producto_id: int) -> dict:
     alergenos_encontrados = set()
     contiene_gluten = False
 
-    if receta and receta.version_vigente:
-        for detalle in receta.version_vigente.detalles:
+    version_receta = receta.version_actual if receta else None
+    if version_receta:
+        for detalle in version_receta.detalles:
             tipo_insumo = getattr(detalle, "tipo_insumo", None)
             if tipo_insumo and hasattr(tipo_insumo, "alergenos"):
                 for alg in tipo_insumo.alergenos:
@@ -1844,7 +1886,8 @@ def generar_pdf_borrador_rotulo(
             tipo_desc = "Insumo base"
             if det.es_aditivo or adit_obj:
                 func_t = det.clase_funcional or (adit_obj.clase_funcional if adit_obj else None) or "Aditivo tecnológico"
-                ins_num = det.numero_ins or (adit_obj.numero_ins if adit_obj else None) or ""
+                ins_raw = det.numero_ins or (adit_obj.numero_ins if adit_obj else None) or ""
+                ins_num = re.sub(r"^ins[\s.:_-]*", "", str(ins_raw).strip(), flags=re.IGNORECASE).strip()
                 tipo_desc = f"Aditivo: {func_t} {f'(INS {ins_num})' if ins_num else ''}".strip()
             elif tipo_obj:
                 tipo_desc = tipo_obj.nombre or "Materia prima"

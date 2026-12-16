@@ -112,6 +112,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
         setParametros(data);
       }
     } catch {
+      setParametros([]);
     } finally {
       setCargandoParametros(false);
     }
@@ -272,7 +273,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
     if (infoTabla.es_incompleta) {
       ctx.fillStyle = '#b91c1c';
       ctx.font = 'bold 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
-      ctx.fillText(<><span className="material-symbols-outlined">warning</span> ADVERTENCIA: Tabla calculada con datos nutricionales incompletos</>, paddingX, y);
+      ctx.fillText('ADVERTENCIA: Tabla calculada con datos nutricionales incompletos', paddingX, y);
       y += 18;
     }
 
@@ -368,7 +369,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
 
     ctx.fillStyle = '#991b1b';
     ctx.font = 'bold 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
-    ctx.fillText(<><span className="material-symbols-outlined">warning</span> AVISO OBLIGATORIO DE REVISIÓN:</>, paddingX + 10, y + 17);
+    ctx.fillText('AVISO OBLIGATORIO DE REVISIÓN:', paddingX + 10, y + 17);
     ctx.font = 'normal 9px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
     ctx.fillText(LEYENDA_REVISION_PROFESIONAL, paddingX + 10, y + 33);
 
@@ -635,29 +636,29 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
       >
         <div
           style={{
-            backgroundColor: '#0f172a',
-            border: '1px solid #334155',
+            backgroundColor: 'var(--color-superficie)',
+            border: '1px solid var(--color-borde)',
             borderRadius: '12px',
             padding: '2rem',
             maxWidth: '480px',
             textAlign: 'center',
-            color: '#f8fafc',
+            color: 'var(--color-texto)',
           }}
         >
-          <span className="material-symbols-outlined" style={{ fontSize: '48px', color: '#ef4444', marginBottom: '1rem' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--color-error)', marginBottom: '1rem' }}>
             lock
           </span>
-          <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', fontWeight: 700 }}>Acceso Restringido</h3>
-          <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '1.5rem', lineHeight: 1.5 }}>
+          <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-texto)' }}>Acceso Restringido</h3>
+          <p style={{ color: 'var(--color-texto-sec)', fontSize: '0.9rem', marginBottom: '1.5rem', lineHeight: 1.5 }}>
             Solo las personas con permiso de administrar pueden acceder a la tabla de rotulado nutricional y generar reportes.
           </p>
           <button
             type="button"
             onClick={onClose}
             style={{
-              backgroundColor: '#334155',
-              color: '#f8fafc',
-              border: '1px solid #475569',
+              backgroundColor: 'var(--color-fondo)',
+              color: 'var(--color-texto)',
+              border: '1px solid var(--color-borde)',
               borderRadius: '6px',
               padding: '0.5rem 1.25rem',
               fontWeight: 600,
@@ -687,8 +688,8 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
     >
       <div className="resp-modal-caja"
         style={{
-          backgroundColor: '#0f172a',
-          border: '1px solid #334155',
+          backgroundColor: 'var(--color-fondo)',
+          border: '1px solid var(--color-borde)',
           borderRadius: '12px',
           width: '100%',
           maxWidth: '920px',
@@ -697,21 +698,21 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
           flexDirection: 'column',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
           overflow: 'hidden',
-          color: '#f8fafc',
+          color: 'var(--color-texto)',
         }}
       >
         <div
           style={{
             padding: '1.25rem 1.5rem',
-            borderBottom: '1px solid #1e293b',
+            borderBottom: '1px solid var(--color-borde)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: '#1e293b',
+            backgroundColor: 'var(--color-superficie)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '28px', color: '#38bdf8' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '28px', color: 'var(--color-primario-texto)' }}>
               monitoring
             </span>
             <div>
@@ -719,11 +720,11 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                 <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>
                   Información Nutricional Oficial
                 </h2>
-                {Boolean(info?.es_incompleta || ingredientesIncompletos.length > 0) ? (
+                {info?.es_incompleta || ingredientesIncompletos.length > 0 ? (
                   <span
                     style={{
                       backgroundColor: 'rgba(239, 68, 68, 0.2)',
-                      color: '#f87171',
+                      color: 'var(--color-error-texto)',
                       border: '1px solid #ef4444',
                       padding: '0.15rem 0.5rem',
                       borderRadius: '4px',
@@ -741,7 +742,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                   <span
                     style={{
                       backgroundColor: 'rgba(34, 197, 94, 0.2)',
-                      color: '#4ade80',
+                      color: 'var(--color-exito-texto)',
                       border: '1px solid #22c55e',
                       padding: '0.15rem 0.5rem',
                       borderRadius: '4px',
@@ -757,10 +758,10 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                   </span>
                 ) : null}
               </div>
-              <div style={{ fontSize: '0.875rem', color: '#94a3b8' }}>
-                Producto: <strong style={{ color: '#f1f5f9' }}>{nombreProducto}</strong>
+              <div style={{ fontSize: '0.875rem', color: 'var(--color-texto-sec)' }}>
+                Producto: <strong style={{ color: 'var(--color-texto)' }}>{nombreProducto}</strong>
                 {info?.nombre_receta && (
-                  <span> · Receta vinculada: <span style={{ color: '#38bdf8' }}>{info.nombre_receta}</span></span>
+                  <span> · Receta vinculada: <span style={{ color: 'var(--color-primario-texto)' }}>{info.nombre_receta}</span></span>
                 )}
               </div>
             </div>
@@ -770,7 +771,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#94a3b8',
+              color: 'var(--color-texto-sec)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -789,7 +790,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
               style={{
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
                 border: '1px solid #ef4444',
-                color: '#fca5a5',
+                color: 'var(--color-error-texto)',
                 padding: '0.75rem 1rem',
                 borderRadius: '8px',
                 display: 'flex',
@@ -810,7 +811,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
               style={{
                 backgroundColor: 'rgba(34, 197, 94, 0.1)',
                 border: '1px solid #22c55e',
-                color: '#86efac',
+                color: 'var(--color-exito-texto)',
                 padding: '0.75rem 1rem',
                 borderRadius: '8px',
                 display: 'flex',
@@ -827,7 +828,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
           )}
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--color-texto-sec)' }}>
               <span className="material-symbols-outlined" style={{ fontSize: '32px', animation: 'spin 1s linear infinite' }}>
                 sync
               </span>
@@ -848,7 +849,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                     gap: '0.75rem',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#fbbf24' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-alerta-texto)' }}>
                     <span className="material-symbols-outlined" style={{ fontSize: '22px' }}>
                       warning
                     </span>
@@ -856,7 +857,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       Advertencia: Ingredientes con Datos Nutricionales Faltantes o sin Fuente Registrada
                     </strong>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.85rem', color: '#cbd5e1' }}>
+                  <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--color-texto)' }}>
                     Para no generar una tabla que parezca completa pero está calculada con datos faltantes, se deben completar los nutrientes obligatorios o la fuente de los siguientes ingredientes:
                   </p>
 
@@ -865,8 +866,8 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       <div
                         key={`${ing.tipo_entidad}-${ing.entidad_id}-${ing.ingrediente_id}`}
                         style={{
-                          backgroundColor: '#1e293b',
-                          border: '1px solid #334155',
+                          backgroundColor: 'var(--color-superficie)',
+                          border: '1px solid var(--color-borde)',
                           borderRadius: '6px',
                           padding: '0.65rem 0.85rem',
                           display: 'flex',
@@ -878,7 +879,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       >
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <span style={{ fontWeight: 600, color: '#f8fafc', fontSize: '0.9rem' }}>
+                            <span style={{ fontWeight: 600, color: 'var(--color-texto)', fontSize: '0.9rem' }}>
                               {ing.nombre}
                             </span>
                             <span
@@ -912,7 +913,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                                 key={cf}
                                 style={{
                                   backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                                  color: '#fca5a5',
+                                  color: 'var(--color-error-texto)',
                                   border: '1px solid rgba(239, 68, 68, 0.3)',
                                   padding: '0.1rem 0.45rem',
                                   borderRadius: '4px',
@@ -957,7 +958,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
               {ingredienteACompletar && (
                 <div
                   style={{
-                    backgroundColor: '#1e293b',
+                    backgroundColor: 'var(--color-superficie)',
                     border: '2px solid #38bdf8',
                     borderRadius: '8px',
                     padding: '1.25rem',
@@ -968,14 +969,14 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span className="material-symbols-outlined" style={{ color: '#38bdf8', fontSize: '24px' }}>
+                      <span className="material-symbols-outlined" style={{ color: 'var(--color-primario-texto)', fontSize: '24px' }}>
                         edit_document
                       </span>
                       <div>
-                        <strong style={{ fontSize: '1.05rem', color: '#f8fafc' }}>
+                        <strong style={{ fontSize: '1.05rem', color: 'var(--color-texto)' }}>
                           Completar datos nutricionales: {ingredienteACompletar.nombre}
                         </strong>
-                        <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--color-texto-sec)' }}>
                           Tipo: {ingredienteACompletar.tipo_entidad} · {ingredienteACompletar.es_aditivo ? 'Aditivo' : 'Ingrediente estándar'}
                         </div>
                       </div>
@@ -983,7 +984,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                     <button
                       type="button"
                       onClick={() => setIngredienteACompletar(null)}
-                      style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                      style={{ background: 'transparent', border: 'none', color: 'var(--color-texto-sec)', cursor: 'pointer' }}
                     >
                       <span className="material-symbols-outlined">close</span>
                     </button>
@@ -991,7 +992,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '0.75rem' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--color-texto-sec)', marginBottom: '0.25rem' }}>
                         Fuente de Información Nutricional *
                       </label>
                       <input
@@ -1001,9 +1002,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         value={formValores['fuente_datos'] || ''}
                         onChange={(e) => setFormValores({ ...formValores, fuente_datos: e.target.value })}
                         style={{
-                          backgroundColor: '#0f172a',
-                          border: '1px solid #475569',
-                          color: '#fff',
+                          backgroundColor: 'var(--color-fondo)',
+                          border: '1px solid var(--color-borde)',
+                          color: 'var(--color-texto)',
                           padding: '0.45rem 0.6rem',
                           borderRadius: '6px',
                           width: '100%',
@@ -1020,7 +1021,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--color-texto-sec)', marginBottom: '0.25rem' }}>
                         Detalle / Referencia de Fuente (Opcional)
                       </label>
                       <input
@@ -1029,9 +1030,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         value={formValores['fuente_detalle'] || ''}
                         onChange={(e) => setFormValores({ ...formValores, fuente_detalle: e.target.value })}
                         style={{
-                          backgroundColor: '#0f172a',
-                          border: '1px solid #475569',
-                          color: '#fff',
+                          backgroundColor: 'var(--color-fondo)',
+                          border: '1px solid var(--color-borde)',
+                          color: 'var(--color-texto)',
                           padding: '0.45rem 0.6rem',
                           borderRadius: '6px',
                           width: '100%',
@@ -1041,130 +1042,130 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                     </div>
                   </div>
 
-                  <div style={{ borderTop: '1px solid #334155', paddingTop: '0.75rem' }}>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#38bdf8', marginBottom: '0.5rem' }}>
+                  <div style={{ borderTop: '1px solid var(--color-borde)', paddingTop: '0.75rem' }}>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--color-primario-texto)', marginBottom: '0.5rem' }}>
                       Valores por 100g de ingrediente:
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(130px, 100%), 1fr))', gap: '0.6rem' }}>
                       <div>
-                        <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Energía (kcal) *</label>
+                        <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Energía (kcal) *</label>
                         <input
                           type="number"
                           step="0.1"
                           placeholder="0"
                           value={formValores['energia_kcal'] ?? ''}
                           onChange={(e) => setFormValores({ ...formValores, energia_kcal: e.target.value })}
-                          style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                          style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                         />
                       </div>
 
                       <div>
-                        <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Sodio (mg) *</label>
+                        <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Sodio (mg) *</label>
                         <input
                           type="number"
                           step="0.1"
                           placeholder="0"
                           value={formValores['sodio_mg'] ?? ''}
                           onChange={(e) => setFormValores({ ...formValores, sodio_mg: e.target.value })}
-                          style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                          style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                         />
                       </div>
 
                       {!ingredienteACompletar.es_aditivo && (
                         <>
                           <div>
-                            <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Carbohidratos (g)</label>
+                            <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Carbohidratos (g)</label>
                             <input
                               type="number"
                               step="0.1"
                               placeholder="0"
                               value={formValores['carbohidratos'] ?? ''}
                               onChange={(e) => setFormValores({ ...formValores, carbohidratos: e.target.value })}
-                              style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                              style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                             />
                           </div>
 
                           <div>
-                            <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Azúcares Totales (g)</label>
+                            <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Azúcares Totales (g)</label>
                             <input
                               type="number"
                               step="0.1"
                               placeholder="0"
                               value={formValores['azucares_totales'] ?? ''}
                               onChange={(e) => setFormValores({ ...formValores, azucares_totales: e.target.value })}
-                              style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                              style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                             />
                           </div>
 
                           <div>
-                            <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Azúcares Añadidos (g)</label>
+                            <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Azúcares Añadidos (g)</label>
                             <input
                               type="number"
                               step="0.1"
                               placeholder="0"
                               value={formValores['azucares_anadidos'] ?? ''}
                               onChange={(e) => setFormValores({ ...formValores, azucares_anadidos: e.target.value })}
-                              style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                              style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                             />
                           </div>
 
                           <div>
-                            <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Proteínas (g)</label>
+                            <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Proteínas (g)</label>
                             <input
                               type="number"
                               step="0.1"
                               placeholder="0"
                               value={formValores['proteinas'] ?? ''}
                               onChange={(e) => setFormValores({ ...formValores, proteinas: e.target.value })}
-                              style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                              style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                             />
                           </div>
 
                           <div>
-                            <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Grasas Totales (g)</label>
+                            <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Grasas Totales (g)</label>
                             <input
                               type="number"
                               step="0.1"
                               placeholder="0"
                               value={formValores['grasas_totales'] ?? ''}
                               onChange={(e) => setFormValores({ ...formValores, grasas_totales: e.target.value })}
-                              style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                              style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                             />
                           </div>
 
                           <div>
-                            <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Grasas Saturadas (g)</label>
+                            <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Grasas Saturadas (g)</label>
                             <input
                               type="number"
                               step="0.1"
                               placeholder="0"
                               value={formValores['grasas_saturadas'] ?? ''}
                               onChange={(e) => setFormValores({ ...formValores, grasas_saturadas: e.target.value })}
-                              style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                              style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                             />
                           </div>
 
                           <div>
-                            <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Grasas Trans (g)</label>
+                            <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Grasas Trans (g)</label>
                             <input
                               type="number"
                               step="0.1"
                               placeholder="0"
                               value={formValores['grasas_trans'] ?? ''}
                               onChange={(e) => setFormValores({ ...formValores, grasas_trans: e.target.value })}
-                              style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                              style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                             />
                           </div>
 
                           <div>
-                            <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Fibra Alimentaria (g)</label>
+                            <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Fibra Alimentaria (g)</label>
                             <input
                               type="number"
                               step="0.1"
                               placeholder="0"
                               value={formValores['fibra_alimentaria'] ?? ''}
                               onChange={(e) => setFormValores({ ...formValores, fibra_alimentaria: e.target.value })}
-                              style={{ backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
+                              style={{ backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', color: 'var(--color-texto)', padding: '0.35rem 0.5rem', borderRadius: '4px', width: '100%', fontSize: '0.85rem' }}
                             />
                           </div>
                         </>
@@ -1177,8 +1178,8 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       type="button"
                       onClick={() => setIngredienteACompletar(null)}
                       style={{
-                        backgroundColor: '#475569',
-                        color: '#f8fafc',
+                        backgroundColor: 'var(--color-fondo)',
+                        color: 'var(--color-texto)',
                         border: 'none',
                         borderRadius: '6px',
                         padding: '0.45rem 1rem',
@@ -1219,8 +1220,8 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
               {esAdministrador && (
                 <div
                   style={{
-                    backgroundColor: '#1e293b',
-                    border: '1px solid #334155',
+                    backgroundColor: 'var(--color-superficie)',
+                    border: '1px solid var(--color-borde)',
                     borderRadius: '8px',
                     padding: '1rem',
                     display: 'flex',
@@ -1232,7 +1233,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                 >
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'flex-end' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--color-texto-sec)', marginBottom: '0.25rem' }}>
                         Tamaño Porción (g) *
                       </label>
                       <input
@@ -1243,9 +1244,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         value={tamanoPorcion}
                         onChange={(e) => setTamanoPorcion(e.target.value)}
                         style={{
-                          backgroundColor: '#0f172a',
-                          border: '1px solid #475569',
-                          color: '#f8fafc',
+                          backgroundColor: 'var(--color-fondo)',
+                          border: '1px solid var(--color-borde)',
+                          color: 'var(--color-texto)',
                           padding: '0.4rem 0.6rem',
                           borderRadius: '6px',
                           width: '95px',
@@ -1254,7 +1255,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--color-texto-sec)', marginBottom: '0.25rem' }}>
                         Medida casera declarada *
                       </label>
                       <input
@@ -1263,9 +1264,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         value={medidaCasera}
                         onChange={(e) => setMedidaCasera(e.target.value)}
                         style={{
-                          backgroundColor: '#0f172a',
-                          border: '1px solid #475569',
-                          color: '#f8fafc',
+                          backgroundColor: 'var(--color-fondo)',
+                          border: '1px solid var(--color-borde)',
+                          color: 'var(--color-texto)',
                           padding: '0.4rem 0.6rem',
                           borderRadius: '6px',
                           width: '180px',
@@ -1274,7 +1275,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--color-texto-sec)', marginBottom: '0.25rem' }}>
                         Porciones por envase (auto)
                       </label>
                       <input
@@ -1283,9 +1284,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         disabled
                         readOnly
                         style={{
-                          backgroundColor: '#0f172a',
-                          border: '1px solid #475569',
-                          color: '#94a3b8',
+                          backgroundColor: 'var(--color-fondo)',
+                          border: '1px solid var(--color-borde)',
+                          color: 'var(--color-texto-sec)',
                           padding: '0.4rem 0.6rem',
                           borderRadius: '6px',
                           width: '110px',
@@ -1294,7 +1295,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--color-texto-sec)', marginBottom: '0.25rem' }}>
                         Descripción adicional
                       </label>
                       <input
@@ -1303,9 +1304,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         onChange={(e) => setDescPorcion(e.target.value)}
                         placeholder="Opcional"
                         style={{
-                          backgroundColor: '#0f172a',
-                          border: '1px solid #475569',
-                          color: '#f8fafc',
+                          backgroundColor: 'var(--color-fondo)',
+                          border: '1px solid var(--color-borde)',
+                          color: 'var(--color-texto)',
                           padding: '0.4rem 0.6rem',
                           borderRadius: '6px',
                           width: '140px',
@@ -1374,9 +1375,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         if (!mostrarParametros) cargarParametros();
                       }}
                       style={{
-                        backgroundColor: '#334155',
-                        color: '#f8fafc',
-                        border: '1px solid #475569',
+                        backgroundColor: 'var(--color-fondo)',
+                        color: 'var(--color-texto)',
+                        border: '1px solid var(--color-borde)',
                         borderRadius: '6px',
                         padding: '0.5rem 0.85rem',
                         fontSize: '0.875rem',
@@ -1400,7 +1401,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
               {mostrarParametros && (
                 <div
                   style={{
-                    backgroundColor: '#0f172a',
+                    backgroundColor: 'var(--color-fondo)',
                     border: '1px solid #38bdf8',
                     borderRadius: '8px',
                     padding: '1rem',
@@ -1411,10 +1412,10 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <h4 style={{ margin: 0, fontSize: '0.95rem', color: '#38bdf8' }}>
+                      <h4 style={{ margin: 0, fontSize: '0.95rem', color: 'var(--color-primario-texto)' }}>
                         Parámetros Configurables de Redondeo y Expresión (Cap. V CAA)
                       </h4>
-                      <p style={{ margin: 0, fontSize: '0.8rem', color: '#94a3b8' }}>
+                      <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-texto-sec)' }}>
                         Las cifras, decimales y umbrales no están fijos en código: se aplican dinámicamente desde esta configuración.
                       </p>
                     </div>
@@ -1423,8 +1424,8 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         type="button"
                         onClick={restablecerParametros}
                         style={{
-                          backgroundColor: '#475569',
-                          color: '#f8fafc',
+                          backgroundColor: 'var(--color-fondo)',
+                          color: 'var(--color-texto)',
                           border: 'none',
                           borderRadius: '4px',
                           padding: '0.35rem 0.75rem',
@@ -1438,12 +1439,12 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                   </div>
 
                   {cargandoParametros ? (
-                    <div style={{ padding: '1rem', textAlign: 'center', color: '#94a3b8' }}>Cargando parámetros...</div>
+                    <div style={{ padding: '1rem', textAlign: 'center', color: 'var(--color-texto-sec)' }}>Cargando parámetros...</div>
                   ) : (
                     <div style={{ overflowX: 'auto' }}>
                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
                         <thead>
-                          <tr style={{ borderBottom: '1px solid #334155', color: '#94a3b8', textAlign: 'left' }}>
+                          <tr style={{ borderBottom: '1px solid var(--color-borde)', color: 'var(--color-texto-sec)', textAlign: 'left' }}>
                             <th style={{ padding: '0.4rem' }}>Nutriente</th>
                             <th style={{ padding: '0.4rem' }}>Unidad</th>
                             <th style={{ padding: '0.4rem' }}>VDR</th>
@@ -1455,9 +1456,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         </thead>
                         <tbody>
                           {parametros.map((p) => (
-                            <tr key={p.id} style={{ borderBottom: '1px solid #1e293b' }}>
+                            <tr key={p.id} style={{ borderBottom: '1px solid var(--color-borde)' }}>
                               <td style={{ padding: '0.4rem', fontWeight: 500 }}>{p.nombre_mostrar}</td>
-                              <td style={{ padding: '0.4rem', color: '#94a3b8' }}>{p.unidad}</td>
+                              <td style={{ padding: '0.4rem', color: 'var(--color-texto-sec)' }}>{p.unidad}</td>
                               <td style={{ padding: '0.4rem' }}>{p.vdr ? `${p.vdr} ${p.unidad}` : '-'}</td>
                               <td style={{ padding: '0.4rem' }}>&le; {p.umbral_no_significativo} {p.unidad}</td>
                               <td style={{ padding: '0.4rem' }}>{p.cifras_decimales}</td>
@@ -1469,8 +1470,8 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                                     onClick={() => setParamEditando(p)}
                                     style={{
                                       backgroundColor: 'transparent',
-                                      border: '1px solid #475569',
-                                      color: '#38bdf8',
+                                      border: '1px solid var(--color-borde)',
+                                      color: 'var(--color-primario-texto)',
                                       borderRadius: '4px',
                                       padding: '0.2rem 0.5rem',
                                       cursor: 'pointer',
@@ -1490,8 +1491,8 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                   {paramEditando && (
                     <div
                       style={{
-                        backgroundColor: '#1e293b',
-                        border: '1px solid #475569',
+                        backgroundColor: 'var(--color-superficie)',
+                        border: '1px solid var(--color-borde)',
                         borderRadius: '6px',
                         padding: '0.75rem',
                         marginTop: '0.5rem',
@@ -1501,11 +1502,11 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         gap: '0.75rem',
                       }}
                     >
-                      <strong style={{ width: '100%', fontSize: '0.85rem', color: '#38bdf8' }}>
+                      <strong style={{ width: '100%', fontSize: '0.85rem', color: 'var(--color-primario-texto)' }}>
                         Editando parámetro: {paramEditando.nombre_mostrar}
                       </strong>
                       <div>
-                        <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Umbral "0"</label>
+                        <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Umbral "0"</label>
                         <input
                           type="number"
                           step="0.1"
@@ -1514,9 +1515,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                             setParamEditando({ ...paramEditando, umbral_no_significativo: Number(e.target.value) })
                           }
                           style={{
-                            backgroundColor: '#0f172a',
-                            border: '1px solid #475569',
-                            color: '#fff',
+                            backgroundColor: 'var(--color-fondo)',
+                            border: '1px solid var(--color-borde)',
+                            color: 'var(--color-texto)',
                             padding: '0.25rem 0.5rem',
                             borderRadius: '4px',
                             width: '80px',
@@ -1525,7 +1526,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         />
                       </div>
                       <div>
-                        <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Decim. (&le;10)</label>
+                        <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Decim. (&le;10)</label>
                         <input
                           type="number"
                           min="0"
@@ -1535,9 +1536,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                             setParamEditando({ ...paramEditando, cifras_decimales: Number(e.target.value) })
                           }
                           style={{
-                            backgroundColor: '#0f172a',
-                            border: '1px solid #475569',
-                            color: '#fff',
+                            backgroundColor: 'var(--color-fondo)',
+                            border: '1px solid var(--color-borde)',
+                            color: 'var(--color-texto)',
                             padding: '0.25rem 0.5rem',
                             borderRadius: '4px',
                             width: '70px',
@@ -1546,7 +1547,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                         />
                       </div>
                       <div>
-                        <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Decim. (&gt;10)</label>
+                        <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--color-texto-sec)' }}>Decim. (&gt;10)</label>
                         <input
                           type="number"
                           min="0"
@@ -1556,9 +1557,9 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                             setParamEditando({ ...paramEditando, cifras_decimales_mayores_10: Number(e.target.value) })
                           }
                           style={{
-                            backgroundColor: '#0f172a',
-                            border: '1px solid #475569',
-                            color: '#fff',
+                            backgroundColor: 'var(--color-fondo)',
+                            border: '1px solid var(--color-borde)',
+                            color: 'var(--color-texto)',
                             padding: '0.25rem 0.5rem',
                             borderRadius: '4px',
                             width: '70px',
@@ -1587,8 +1588,8 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                           type="button"
                           onClick={() => setParamEditando(null)}
                           style={{
-                            backgroundColor: '#475569',
-                            color: '#fff',
+                            backgroundColor: 'var(--color-fondo)',
+                            color: 'var(--color-texto)',
                             border: 'none',
                             borderRadius: '4px',
                             padding: '0.35rem 0.75rem',
@@ -1607,10 +1608,10 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
               {info && (
                 <div
                   style={{
-                    backgroundColor: '#1e293b',
+                    backgroundColor: 'var(--color-superficie)',
                     borderRadius: '8px',
                     padding: '1.25rem',
-                    border: '2px solid #334155',
+                    border: '2px solid var(--color-borde)',
                   }}
                 >
                   {Boolean(info.es_incompleta || ingredientesIncompletos.length > 0) && (
@@ -1618,7 +1619,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       style={{
                         backgroundColor: 'rgba(239, 68, 68, 0.15)',
                         border: '1px solid #ef4444',
-                        color: '#fca5a5',
+                        color: 'var(--color-error-texto)',
                         padding: '0.6rem 0.85rem',
                         borderRadius: '6px',
                         marginBottom: '0.75rem',
@@ -1653,7 +1654,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         Información Nutricional
                       </h3>
-                      <div style={{ fontSize: '0.9rem', color: '#cbd5e1', marginTop: '0.25rem' }}>
+                      <div style={{ fontSize: '0.9rem', color: 'var(--color-texto)', marginTop: '0.25rem' }}>
                         Porción: <strong>{info.tamano_porcion_g} g</strong> ({medidaCasera || info.medida_casera || info.descripcion_porcion || '1 porción'})
                         {info.porciones_por_envase && (
                           <span> · Porciones por envase: <strong>aprox. {info.porciones_por_envase}</strong></span>
@@ -1714,7 +1715,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                     }}
                   >
                     <thead>
-                      <tr style={{ borderBottom: '2px solid #f8fafc', textAlign: 'left' }}>
+                      <tr style={{ borderBottom: '2px solid var(--color-texto)', textAlign: 'left' }}>
                         <th style={{ padding: '0.6rem 0.5rem', fontWeight: 700 }}>Nutriente</th>
                         <th style={{ padding: '0.6rem 0.5rem', textAlign: 'right', fontWeight: 700 }}>Por 100 g</th>
                         <th style={{ padding: '0.6rem 0.5rem', textAlign: 'right', fontWeight: 700 }}>
@@ -1735,7 +1736,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                           <tr
                             key={f.nutriente}
                             style={{
-                              borderBottom: idx === info.tabla_nutricional.length - 1 ? 'none' : '1px solid #334155',
+                              borderBottom: idx === info.tabla_nutricional.length - 1 ? 'none' : '1px solid var(--color-borde)',
                               backgroundColor: idx % 2 === 0 ? 'transparent' : 'rgba(255, 255, 255, 0.02)',
                             }}
                           >
@@ -1752,7 +1753,7 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                             <td style={{ padding: '0.5rem', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                               {f.valor_100g_formateado} {f.unidad}
                             </td>
-                            <td style={{ padding: '0.5rem', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: '#38bdf8' }}>
+                            <td style={{ padding: '0.5rem', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'var(--color-primario-texto)' }}>
                               {f.valor_porcion_formateado} {f.unidad}
                             </td>
                             <td style={{ padding: '0.5rem', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
@@ -1766,11 +1767,11 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
 
                   <div
                     style={{
-                      borderTop: '2px solid #475569',
+                      borderTop: '2px solid var(--color-borde)',
                       paddingTop: '0.75rem',
                       marginTop: '0.75rem',
                       fontSize: '0.78rem',
-                      color: '#94a3b8',
+                      color: 'var(--color-texto-sec)',
                       lineHeight: 1.4,
                     }}
                   >
@@ -1788,14 +1789,14 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.75rem',
-                      color: '#fca5a5',
+                      color: 'var(--color-error-texto)',
                     }}
                   >
                     <span className="material-symbols-outlined" style={{ color: '#ef4444', fontSize: '26px', flexShrink: 0 }}>
                       assignment_late
                     </span>
                     <div style={{ fontSize: '0.86rem', lineHeight: 1.4 }}>
-                      <strong style={{ color: '#f87171', display: 'block', marginBottom: '2px' }}>
+                      <strong style={{ color: 'var(--color-error-texto)', display: 'block', marginBottom: '2px' }}>
                         Aviso obligatorio de revisión profesional:
                       </strong>
                       {LEYENDA_REVISION_PROFESIONAL}
@@ -1811,19 +1812,19 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
         <div
           style={{
             padding: '1rem 1.5rem',
-            borderTop: '1px solid #1e293b',
+            borderTop: '1px solid var(--color-borde)',
             display: 'flex',
             justifyContent: 'flex-end',
-            backgroundColor: '#1e293b',
+            backgroundColor: 'var(--color-superficie)',
           }}
         >
           <button
             type="button"
             onClick={onClose}
             style={{
-              backgroundColor: '#475569',
-              color: '#f8fafc',
-              border: 'none',
+              backgroundColor: 'var(--color-fondo)',
+              color: 'var(--color-texto)',
+              border: '1px solid var(--color-borde)',
               borderRadius: '6px',
               padding: '0.5rem 1.25rem',
               fontSize: '0.875rem',
@@ -1841,7 +1842,6 @@ export const InformacionNutricionalModal: React.FC<InformacionNutricionalModalPr
           open={exportModalAbierto}
           tituloModal="Exportar Tabla Nutricional"
           tituloGrafico={`Información Nutricional - ${nombreProducto}`}
-          iconoCard=<span className="material-symbols-outlined">assignment</span>
           filtrosAplicados={`Porción: ${info.tamano_porcion_g} g (${medidaCasera || info.medida_casera || info.descripcion_porcion || '1 porción'}) · Incluye leyenda obligatoria de revisión`}
           loading={exportando}
           onConfirm={handleConfirmarExportacion}

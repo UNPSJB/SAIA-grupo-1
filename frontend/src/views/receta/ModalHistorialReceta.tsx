@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import type { VersionRecetaItem } from "./tipos";
 import { apiFetch } from "../../api/client";
+import { Paginacion } from "../../components/ui/paginacion";
+import { usePaginacion } from "../../components/ui/usePaginacion";
 import "../documentos/documentos.css";
 
 interface ModalHistorialRecetaProps {
@@ -74,11 +76,23 @@ export const ModalHistorialVersionesReceta: React.FC<ModalHistorialRecetaProps> 
     };
   }, [isOpen, recetaId]);
 
-  if (!isOpen || !recetaId) return null;
-
   const versionesOrdenadas = [...versiones].sort((a, b) =>
     orden === "asc" ? a.version - b.version : b.version - a.version
   );
+
+  const {
+    itemsPaginados: versionesPaginadas,
+    paginaActual,
+    setPaginaActual,
+    filasPorPagina,
+    setFilasPorPagina,
+    totalRegistros,
+    totalPaginas,
+    indiceInicio,
+    indiceFin,
+  } = usePaginacion(versionesOrdenadas, 10);
+
+  if (!isOpen || !recetaId) return null;
 
   return (
     <div className="modal-backdrop">
@@ -169,7 +183,7 @@ export const ModalHistorialVersionesReceta: React.FC<ModalHistorialRecetaProps> 
                     </td>
                   </tr>
                 ) : (
-                  versionesOrdenadas.map((v) => {
+                  versionesPaginadas.map((v) => {
                     const esLaSeleccionada = versionSeleccionadaId === v.id;
                     return (
                       <tr
@@ -252,6 +266,19 @@ export const ModalHistorialVersionesReceta: React.FC<ModalHistorialRecetaProps> 
               </tbody>
             </table>
           </div>
+          {totalRegistros > 0 && (
+            <Paginacion
+              paginaActual={paginaActual}
+              totalPaginas={totalPaginas}
+              totalRegistros={totalRegistros}
+              filasPorPagina={filasPorPagina}
+              indiceInicio={indiceInicio}
+              indiceFin={indiceFin}
+              onCambiarPagina={setPaginaActual}
+              onCambiarFilasPorPagina={setFilasPorPagina}
+              etiqueta="versiones"
+            />
+          )}
         </div>
 
         <div className="modal-footer">

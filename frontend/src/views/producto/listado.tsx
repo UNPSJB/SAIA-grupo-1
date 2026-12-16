@@ -270,7 +270,6 @@ export const ListadoProductos: React.FC<ListadoProductosProps> = ({
                             className="btn-icon"
                             title="Lista de ingredientes y aditivos (Rótulo)"
                             onClick={() => onIngredientesClick?.(i.id)}
-                            style={{ color: "#2563eb" }}
                           >
                             <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
                               format_list_numbered
@@ -294,7 +293,7 @@ export const ListadoProductos: React.FC<ListadoProductosProps> = ({
                       </button>
                       {Boolean(i.id_receta) && i.aplica_rotulado !== false && (
                         <button
-                          className="btn-icon btn-nutricion"
+                          className="btn-icon"
                           title="Información nutricional"
                           onClick={() => setProductoNutricion(i)}
                         >

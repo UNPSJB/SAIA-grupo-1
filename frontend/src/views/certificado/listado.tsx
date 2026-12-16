@@ -16,6 +16,7 @@ import {
 } from '../../components/ui/dialog';
 import { Paginacion } from '../../components/ui/paginacion';
 import { usePaginacion } from '../../components/ui/usePaginacion';
+import { VencimientosTabs, type VistaVencimientosTab } from '../vencimientos/VencimientosTabs';
 import '../../styles/formularioAlta.css';
 
 interface PersonalInfo {
@@ -26,8 +27,7 @@ interface PersonalInfo {
 
 interface ListadoCertificadosProps {
   onVerPersona?: (legajo: number, nombreCompleto: string) => void;
-  onVerConsolidado?: () => void;
-  onVerSoloDocumentos?: () => void;
+  onCambiarVista?: (vista: VistaVencimientosTab) => void;
   filtroEstadoInicial?: FiltroEstado;
 }
 
@@ -38,8 +38,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export const ListadoCertificados: React.FC<ListadoCertificadosProps> = ({
   onVerPersona,
-  onVerConsolidado,
-  onVerSoloDocumentos,
+  onCambiarVista,
   filtroEstadoInicial,
 }) => {
   const { mostrarError } = useAlertaOperacion();
@@ -237,53 +236,27 @@ export const ListadoCertificados: React.FC<ListadoCertificadosProps> = ({
 
   return (
     <div className="modulo-container modulo-vencimientos-container">
-      {/* Cabecera independiente de estilos de tabla para forzar orden vertical en la derecha */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem', gap: '12px', flexWrap: 'wrap' }}>
         <div className="modulo-header" style={{ marginBottom: 0 }}>
           <h1>Vencimientos de Personal</h1>
           <div className="subtitulo">01 · Control de carnets y certificados con archivo adjunto</div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px' }}>
-          {(onVerConsolidado || onVerSoloDocumentos) && (
-            <div className="venc-tabs">
-            {onVerConsolidado && (
-                <button
-                  type="button"
-                  className="venc-tab"
-                  onClick={onVerConsolidado}
-                >
-                  Todos (Consolidado)
-                </button>
-            )}
-              <button
-                type="button"
-                className="venc-tab venc-tab--activo"
-              >
-                Solo Personal (con archivo)
-              </button>
-            {onVerSoloDocumentos && (
-              <button
-                type="button"
-                className="venc-tab"
-                onClick={onVerSoloDocumentos}
-              >
-                Solo Documentos
-              </button>
-            )}
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setDialogExportarAbierto(true)}
-            className="btn-cancelar"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-          >
-            <ExportIcon /> Exportar
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setDialogExportarAbierto(true)}
+          className="btn-cancelar"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}
+        >
+          <ExportIcon /> Exportar
+        </button>
       </div>
+
+      {onCambiarVista && (
+        <div style={{ marginBottom: '1rem' }}>
+          <VencimientosTabs activa="personal" onCambiar={onCambiarVista} />
+        </div>
+      )}
 
       <div className="venc-resumen">
         <span className="venc-chip venc-chip--vencido">● {resumen.vencidos} vencidos</span>

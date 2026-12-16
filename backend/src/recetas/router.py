@@ -198,22 +198,6 @@ async def completar_etapa_receta_endpoint(
     )
 
 
-@router.post(
-    "/checklist/{checklist_id}/etapas/{etapa_id}/no-realizada",
-    response_model=schemas.ChecklistRecetaItemResponse,
-)
-async def marcar_etapa_no_realizada_endpoint(
-    checklist_id: int,
-    etapa_id: int,
-    datos: schemas.MarcarEtapaNoRealizadaSchema,
-    db: Session = Depends(get_db),
-    usuario: Personal = Depends(requiere_operador),
-):
-    _verificar_etapa_propia(db, checklist_id, etapa_id, usuario)
-    return services.marcar_etapa_no_realizada(
-        db, checklist_id, etapa_id, datos, usuario.legajo
-    )
-
 def obtener_usuario_actual(request: Request,db: Session = Depends(get_db),usuario_auth: Personal = Depends(requiere_admin),
 ) -> Personal:
     legajo_header = request.headers.get("X-User-Legajo")

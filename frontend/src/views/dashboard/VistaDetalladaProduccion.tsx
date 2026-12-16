@@ -9,12 +9,6 @@ import {
   ComposedChart,
   Legend,
   Line,
-  PolarAngleAxis,
-  PolarGrid,
-  PolarRadiusAxis,
-  Radar,
-  RadarChart,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -311,7 +305,7 @@ export const VistaDetalladaProduccion: React.FC<VistaDetalladaProduccionProps> =
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
 
   const [agrupacionTemporal, setAgrupacionTemporal] = useState<'dia' | 'semana' | 'mes'>('dia');
-  const [tipoGraficoEvolucion, setTipoGraficoEvolucion] = useState<'lineas' | 'barras' | 'combinado' | 'control_spc' | 'radar'>('combinado');
+  const [tipoGraficoEvolucion, setTipoGraficoEvolucion] = useState<'lineas' | 'barras' | 'combinado'>('combinado');
   const [unidadSeleccionada, setUnidadSeleccionada] = useState<string>('kilogramos');
 
   const [loteParaModal, setLoteParaModal] = useState<LoteProduccion | null>(null);
@@ -333,12 +327,6 @@ export const VistaDetalladaProduccion: React.FC<VistaDetalladaProduccionProps> =
   const [exportandoGrafico, setExportandoGrafico] = useState(false);
 
   const tituloGraficoEvolucion = useMemo(() => {
-    if (tipoGraficoEvolucion === 'control_spc') {
-      return 'Control Estadístico de Procesos (CEP / SPC)';
-    }
-    if (tipoGraficoEvolucion === 'radar') {
-      return 'Red de Araña: Perfil Multicriterio de Producción';
-    }
     if (tipoGraficoEvolucion === 'combinado') {
       return 'Gráfico Combinado: Lotes y Volumen Fabricado';
     }
@@ -346,14 +334,8 @@ export const VistaDetalladaProduccion: React.FC<VistaDetalladaProduccionProps> =
   }, [tipoGraficoEvolucion]);
 
   const subtituloGraficoEvolucion = useMemo(() => {
-    if (tipoGraficoEvolucion === 'control_spc') {
-      return `Monitoreo estadístico en ${formatearUnidad(unidadSeleccionada)} (UCL/LCL a ±3σ)`;
-    }
-    if (tipoGraficoEvolucion === 'radar') {
-      return 'Comparativa radial multicriterio entre productos';
-    }
     return `Agrupado por ${agrupacionTemporal}`;
-  }, [tipoGraficoEvolucion, unidadSeleccionada, agrupacionTemporal]);
+  }, [agrupacionTemporal]);
 
   const errorRango = useMemo(() => {
     if (desde && desde < '2000-01-01') {
@@ -678,162 +660,6 @@ export const VistaDetalladaProduccion: React.FC<VistaDetalladaProduccionProps> =
     return puntos;
   }, [lotes, desde, hasta, agrupacionTemporal]);
 
-  const datosControlEstadistico = useMemo(() => {
-    const normUnidad = unidadSeleccionada.toLowerCase().trim();
-    const filtrados = lotes
-      .filter((l) => (l.producto?.unidadMedida || '').toLowerCase().trim() === normUnidad)
-      .sort((a, b) => {
-        const fa = a.fecha || '';
-        const fb = b.fecha || '';
-        if (fa !== fb) return fa.localeCompare(fb);
-        return a.id - b.id;
-      });
-
-    if (filtrados.length === 0) {
-      return {
-        puntos: [],
-        media: 0,
-        sigma: 0,
-        ucl: 0,
-        lcl: 0,
-        uwcl: 0,
-        lwcl: 0,
-        totalLotes: 0,
-        enControl: 0,
-        fueraDeControl: 0,
-      };
-    }
-
-    const n = filtrados.length;
-    const cantidades = filtrados.map((l) => cantidadLoteEnUnidad(l));
-    const media = cantidades.reduce((a, b) => a + b, 0) / n;
-
-    let varianza = 0;
-    if (n > 1) {
-      const sumaCuadrados = cantidades.reduce((acc, c) => acc + Math.pow(c - media, 2), 0);
-      varianza = sumaCuadrados / (n - 1);
-    }
-    const sigma = Math.sqrt(varianza);
-
-    const ucl = Math.round((media + 3 * sigma) * 100) / 100;
-    const lcl = Math.max(0, Math.round((media - 3 * sigma) * 100) / 100);
-    const uwcl = Math.round((media + 2 * sigma) * 100) / 100;
-    const lwcl = Math.max(0, Math.round((media - 2 * sigma) * 100) / 100);
-
-    let enControl = 0;
-    let fueraDeControl = 0;
-
-    const puntos = filtrados.map((l, index) => {
-      const cant = cantidadLoteEnUnidad(l);
-      const esFuera = n > 1 && sigma > 0 ? cant > ucl || cant < lcl : false;
-      const esAdv = n > 1 && sigma > 0 && !esFuera ? cant > uwcl || cant < lwcl : false;
-
-      if (esFuera) fueraDeControl++;
-      else enControl++;
-
-      return {
-        index: index + 1,
-        id: l.id,
-        codigo: l.codigo,
-        fecha: formatearFechaVisual(l.fecha),
-        producto: l.producto?.nombre || 'Producto',
-        cantidad: Math.round(cant * 100) / 100,
-        media: Math.round(media * 100) / 100,
-        ucl,
-        lcl,
-        uwcl,
-        lwcl,
-        esFuera,
-        esAdv,
-        estado: esFuera ? 'Fuera de control (±3σ)' : esAdv ? 'Advertencia (±2σ)' : 'Bajo control',
-      };
-    });
-
-    return {
-      puntos,
-      media: Math.round(media * 100) / 100,
-      sigma: Math.round(sigma * 100) / 100,
-      ucl,
-      lcl,
-      uwcl,
-      lwcl,
-      totalLotes: n,
-      enControl,
-      fueraDeControl,
-    };
-  }, [lotes, unidadSeleccionada]);
-
-  const datosRadarProduccion = useMemo(() => {
-    if (lotes.length === 0) return { dimensiones: [], productos: [] };
-    const mapa = new Map<string, {
-      nombre: string;
-      lotes: number;
-      volumen: number;
-      insumosSet: Set<string>;
-    }>();
-
-    for (const l of lotes) {
-      const pNom = l.producto?.nombre || 'Sin producto';
-      if (!mapa.has(pNom)) {
-        mapa.set(pNom, {
-          nombre: pNom,
-          lotes: 0,
-          volumen: 0,
-          insumosSet: new Set<string>(),
-        });
-      }
-      const item = mapa.get(pNom)!;
-      item.lotes += 1;
-      item.volumen += Number(l.cantidad) || 0;
-      for (const ins of l.insumos || []) {
-        if (ins?.insumo?.nombre) item.insumosSet.add(ins.insumo.nombre);
-      }
-    }
-
-    const prods = Array.from(mapa.values());
-    if (prods.length === 0) return { dimensiones: [], productos: [] };
-
-    const maxLotes = Math.max(...prods.map((p) => p.lotes), 1);
-    const maxVol = Math.max(...prods.map((p) => p.volumen), 1);
-    const maxInsumos = Math.max(...prods.map((p) => p.insumosSet.size), 1);
-    const maxProm = Math.max(...prods.map((p) => p.volumen / Math.max(p.lotes, 1)), 1);
-
-    const prodsOrdenados = prods.sort((a, b) => b.lotes - a.lotes).slice(0, 4);
-
-    const configDims = [
-      { metrica: 'Volumen Fabricado', key: 'vol' },
-      { metrica: 'Frecuencia Lotes', key: 'lot' },
-      { metrica: 'Variedad Insumos', key: 'ins' },
-      { metrica: 'Tamaño Medio', key: 'prom' },
-      { metrica: 'Consistencia Operativa', key: 'cons' },
-    ];
-
-    const dimensiones = configDims.map((dim) => {
-      const fila: Record<string, any> = { dimension: dim.metrica };
-      prodsOrdenados.forEach((p, idx) => {
-        let score = 50;
-        if (dim.key === 'vol') score = Math.round((p.volumen / maxVol) * 100);
-        else if (dim.key === 'lot') score = Math.round((p.lotes / maxLotes) * 100);
-        else if (dim.key === 'ins') score = Math.round((p.insumosSet.size / maxInsumos) * 100);
-        else if (dim.key === 'prom') score = Math.round(((p.volumen / Math.max(p.lotes, 1)) / maxProm) * 100);
-        else if (dim.key === 'cons') score = Math.min(100, Math.round(70 + (p.lotes / maxLotes) * 30));
-
-        fila[`prod_${idx}`] = score;
-      });
-      return fila;
-    });
-
-    return {
-      dimensiones,
-      productos: prodsOrdenados.map((p, idx) => ({
-        key: `prod_${idx}`,
-        nombre: p.nombre,
-        color: PALETA_COLORES[idx % PALETA_COLORES.length],
-        lotes: p.lotes,
-        volumen: Math.round(p.volumen * 100) / 100,
-      })),
-    };
-  }, [lotes]);
 
   const datosProductosPorUnidad = useMemo(() => {
     const normUnidad = unidadSeleccionada.toLowerCase().trim();
@@ -1337,11 +1163,7 @@ export const VistaDetalladaProduccion: React.FC<VistaDetalladaProduccionProps> =
                 {tituloGraficoEvolucion}
               </CardTitle>
               <CardDescription>
-                {tipoGraficoEvolucion === 'control_spc'
-                  ? 'Monitoreo estadístico de tamaño de lote con límites superior e inferior (UCL/LCL a ±3σ) y media'
-                  : tipoGraficoEvolucion === 'radar'
-                  ? 'Comparativa radial multicriterio entre productos (volumen, lotes, insumos, regularidad)'
-                  : tipoGraficoEvolucion === 'combinado'
+                {tipoGraficoEvolucion === 'combinado'
                   ? `Lotes elaborados (barras) y volumen total en ${formatearUnidad(unidadSeleccionada)} (línea)`
                   : productoSeleccionado
                   ? 'Evolución temporal de lotes elaborados del producto seleccionado'
@@ -1400,13 +1222,11 @@ export const VistaDetalladaProduccion: React.FC<VistaDetalladaProduccionProps> =
                   { id: 'combinado', label: 'Combinado' },
                   { id: 'barras', label: 'Barras' },
                   { id: 'lineas', label: 'Líneas' },
-                  { id: 'control_spc', label: 'Control (CEP)' },
-                  { id: 'radar', label: 'Red de Araña' },
                 ].map((modo) => (
                   <button
                     key={modo.id}
                     type="button"
-                    onClick={() => setTipoGraficoEvolucion(modo.id as any)}
+                    onClick={() => setTipoGraficoEvolucion(modo.id as 'combinado' | 'barras' | 'lineas')}
                     style={{
                       padding: '4px 9px',
                       fontSize: '12px',
@@ -1493,140 +1313,7 @@ export const VistaDetalladaProduccion: React.FC<VistaDetalladaProduccionProps> =
             </div>
           ) : (
             <div ref={graficoEvolucionRef} style={{ width: '100%' }}>
-              {tipoGraficoEvolucion === 'control_spc' ? (
-                <div>
-                  <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', backgroundColor: 'var(--color-fondo)', border: '1px solid var(--color-borde)', fontSize: '12px' }}>
-                    <div><span style={{ color: 'var(--color-texto-sec)' }}>Media (X̄):</span> <strong style={{ color: 'var(--text-h)' }}>{datosControlEstadistico.media} {abreviarUnidad(unidadSeleccionada)}</strong></div>
-                    <div><span style={{ color: 'var(--color-texto-sec)' }}>Desvío (σ):</span> <strong style={{ color: 'var(--text-h)' }}>±{datosControlEstadistico.sigma}</strong></div>
-                    <div><span style={{ color: 'var(--color-texto-sec)' }}>Límite Sup. (UCL +3σ):</span> <strong style={{ color: '#ef4444' }}>{datosControlEstadistico.ucl}</strong></div>
-                    <div><span style={{ color: 'var(--color-texto-sec)' }}>Límite Inf. (LCL -3σ):</span> <strong style={{ color: '#ef4444' }}>{datosControlEstadistico.lcl}</strong></div>
-                    <div><span style={{ color: 'var(--color-texto-sec)' }}>Bajo Control:</span> <strong style={{ color: '#10b981' }}>{datosControlEstadistico.enControl} / {datosControlEstadistico.totalLotes}</strong></div>
-                    {datosControlEstadistico.fueraDeControl > 0 && (
-                      <div><strong style={{ color: '#ef4444' }}><span className="material-symbols-outlined">warning</span> {datosControlEstadistico.fueraDeControl} desvío(s) fuera de límites normativos</strong></div>
-                    )}
-                  </div>
-                  <div style={{ width: '100%', height: 360 }}>
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                      <ComposedChart data={datosControlEstadistico.puntos} margin={{ top: 16, right: 30, left: 30, bottom: 25 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={colores.borde} vertical={false} />
-                        <XAxis
-                          dataKey="codigo"
-                          stroke={colores.textoSec}
-                          fontSize={12}
-                          tickLine={false}
-                          interval={datosControlEstadistico.puntos.length > 20 ? Math.ceil(datosControlEstadistico.puntos.length / 20) - 1 : 0}
-                          minTickGap={8}
-                          tickFormatter={(c: string) => {
-                            const m = /^L-\d{4}(\d{2})(\d{2})-(\d+)$/.exec(c || '');
-                            return m ? `${m[2]}/${m[1]} #${m[3]}` : c;
-                          }}
-                          angle={datosControlEstadistico.puntos.length > 8 ? -35 : 0}
-                          textAnchor={datosControlEstadistico.puntos.length > 8 ? 'end' : 'middle'}
-                          height={datosControlEstadistico.puntos.length > 8 ? 70 : 25}
-                        />
-                        <YAxis
-                          stroke={colores.textoSec}
-                          fontSize={12}
-                          tickLine={false}
-                          width={48}
-                          unit={` ${abreviarUnidad(unidadSeleccionada)}`}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: 'var(--color-superficie-elevada, #ffffff)',
-                            borderColor: 'var(--color-borde)',
-                            borderRadius: '8px',
-                            color: 'var(--color-texto)',
-                          }}
-                          formatter={(valor: any, _name: any, item: any) => [
-                            `${valor} ${abreviarUnidad(unidadSeleccionada)} (${item?.payload?.producto || ''}) - ${item?.payload?.estado || ''}`,
-                            `Lote ${item?.payload?.codigo || ''}`,
-                          ]}
-                          labelFormatter={(_, items) => `Fecha: ${items?.[0]?.payload?.fecha || ''}`}
-                        />
-                        <Legend verticalAlign="top" align="right" height={30} wrapperStyle={{ fontSize: '12px' }} />
-                        <ReferenceLine
-                          y={datosControlEstadistico.ucl}
-                          stroke="#ef4444"
-                          strokeDasharray="4 4"
-                          strokeWidth={1.8}
-                          label={{ value: `UCL (+3σ): ${datosControlEstadistico.ucl}`, position: 'insideTopRight', fill: '#ef4444', fontSize: 11, fontWeight: 600 }}
-                        />
-                        <ReferenceLine
-                          y={datosControlEstadistico.media}
-                          stroke="#3b82f6"
-                          strokeDasharray="3 3"
-                          strokeWidth={1.5}
-                          label={{ value: `Media (X̄): ${datosControlEstadistico.media}`, position: 'insideTopLeft', fill: '#3b82f6', fontSize: 11, fontWeight: 600 }}
-                        />
-                        <ReferenceLine
-                          y={datosControlEstadistico.lcl}
-                          stroke="#ef4444"
-                          strokeDasharray="4 4"
-                          strokeWidth={1.8}
-                          label={{ value: `LCL (-3σ): ${datosControlEstadistico.lcl}`, position: 'insideBottomRight', fill: '#ef4444', fontSize: 11, fontWeight: 600 }}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="cantidad"
-                          name={`Volumen por Lote (${abreviarUnidad(unidadSeleccionada)})`}
-                          stroke="#3b82f6"
-                          strokeWidth={2}
-                          dot={(dotProps: any) => {
-                            const { cx, cy, payload } = dotProps;
-                            const fill = payload?.esFuera ? '#ef4444' : payload?.esAdv ? '#f59e0b' : '#10b981';
-                            return <circle key={`dot-${cx}-${cy}`} cx={cx} cy={cy} r={payload?.esFuera ? 6 : 4} fill={fill} stroke="#ffffff" strokeWidth={1.5} />;
-                          }}
-                        />
-                      </ComposedChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-              ) : tipoGraficoEvolucion === 'radar' ? (
-                <div style={{ width: '100%', height: 360 }}>
-                  <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                    <RadarChart cx="50%" cy="50%" outerRadius="75%" data={datosRadarProduccion.dimensiones}>
-                      <PolarGrid stroke="var(--color-borde, #334155)" strokeDasharray="3 3" />
-                      <PolarAngleAxis
-                        dataKey="dimension"
-                        tick={{ fill: 'var(--color-texto, #cbd5e1)', fontSize: 12, fontWeight: 500 }}
-                      />
-                      <PolarRadiusAxis
-                        angle={90}
-                        domain={[0, 100]}
-                        stroke="var(--color-texto-sec, #64748b)"
-                        tick={{ fontSize: 10, fill: 'var(--color-texto-sec, #64748b)' }}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: 'var(--color-superficie-elevada, #1e293b)',
-                          borderColor: 'var(--color-borde, #334155)',
-                          borderRadius: '8px',
-                          color: 'var(--color-texto, #f8fafc)',
-                        }}
-                      />
-                      <Legend
-                        verticalAlign="bottom"
-                        height={28}
-                        iconType="circle"
-                        wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }}
-                      />
-                      {datosRadarProduccion.productos.map((prod) => (
-                        <Radar
-                          key={prod.key}
-                          name={`${prod.nombre} (${prod.lotes} lotes)`}
-                          dataKey={prod.key}
-                          stroke={prod.color}
-                          fill={prod.color}
-                          fillOpacity={0.25}
-                          strokeWidth={2}
-                          dot={{ r: 3, fill: prod.color }}
-                        />
-                      ))}
-                    </RadarChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : tipoGraficoEvolucion === 'combinado' ? (
+              {tipoGraficoEvolucion === 'combinado' ? (
                 <div style={{ width: '100%', height: 360 }}>
                   <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                     <ComposedChart data={datosEvolucionTemporal} margin={{ top: 16, right: 30, left: 10, bottom: 25 }}>

@@ -23,6 +23,7 @@ import { ConfirmExportGraficoDialog } from '../../components/ui/confirmExportGra
 import { ExportIcon } from '../../components/icons/ExportIcon';
 import { Paginacion } from '../../components/ui/paginacion';
 import { usePaginacion } from '../../components/ui/usePaginacion';
+import { VencimientosTabs, type VistaVencimientosTab } from './VencimientosTabs';
 import '../../styles/formularioAlta.css';
 
 export type OrigenVencimiento = 'personal' | 'equipo' | 'documento' | 'ambiental' | 'insumo';
@@ -52,11 +53,35 @@ interface VencimientoApi {
 
 interface Props {
   onIrAlRegistro: (vencimiento: VencimientoFila) => void;
-  onVerSoloPersonal?: () => void;
-  onVerSoloDocumentos?: () => void;
+  vistaActiva?: VistaVencimientosTab;
+  onCambiarVista?: (vista: VistaVencimientosTab) => void;
+  origenFijo?: OrigenVencimiento;
   filtroOrigenInicial?: '' | OrigenVencimiento;
   filtroEstadoInicial?: '' | EstadoVencimiento;
 }
+
+const ENCABEZADO_ORIGEN: Record<OrigenVencimiento, { titulo: string; subtitulo: string }> = {
+  personal: {
+    titulo: 'Vencimientos de Personal',
+    subtitulo: '01 · Control de carnets y certificados del personal',
+  },
+  equipo: {
+    titulo: 'Vencimientos de Calibraciones',
+    subtitulo: '01 · Control de vencimientos de calibraciones y mantenimiento de equipos',
+  },
+  documento: {
+    titulo: 'Vencimientos de Documentos',
+    subtitulo: '01 · Control de vigencia y fechas de caducidad documental',
+  },
+  ambiental: {
+    titulo: 'Vencimientos de Controles Sanitarios',
+    subtitulo: '01 · Control de vencimientos de plagas, agua y controles sanitarios',
+  },
+  insumo: {
+    titulo: 'Vencimientos de Insumos',
+    subtitulo: '01 · Control de caducidad de lotes de ingredientes, aditivos y químicos',
+  },
+};
 
 const ETIQUETA_ORIGEN: Record<OrigenVencimiento, string> = {
   personal: 'Personal',
@@ -93,13 +118,14 @@ const describirPlazo = (dias: number): string => {
 
 export const VistaConsolidadaVencimiento: React.FC<Props> = ({
   onIrAlRegistro,
-  onVerSoloPersonal,
-  onVerSoloDocumentos,
+  vistaActiva = 'consolidado',
+  onCambiarVista,
+  origenFijo,
   filtroOrigenInicial,
   filtroEstadoInicial,
 }) => {
   const [filas, setFilas] = useState<VencimientoFila[]>([]);
-  const [filtro, setFiltro] = useState<'' | OrigenVencimiento>(filtroOrigenInicial || '');
+  const [filtro, setFiltro] = useState<'' | OrigenVencimiento>(origenFijo || filtroOrigenInicial || '');
   const [filtroEstado, setFiltroEstado] = useState<'' | EstadoVencimiento>(filtroEstadoInicial || '');
   const [busqueda, setBusqueda] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -268,13 +294,13 @@ export const VistaConsolidadaVencimiento: React.FC<Props> = ({
   const abrirExportacionGraficoAging = () => {
     if (!graficoAgingRef.current) return;
     setExportGraficoModal({
-      titulo: 'Aging de Vencimientos (Criterio FEFO/FIFO)',
-      nombreArchivo: `aging_vencimientos_${filtro || 'consolidado'}`,
+      titulo: 'Vencimientos por Plazo Restante',
+      nombreArchivo: `vencimientos_plazo_${filtro || 'consolidado'}`,
       graficos: [
         {
           id: 'vencimientos-aging',
-          titulo: 'Aging de Vencimientos (Criterio FEFO/FIFO)',
-          subtitulo: 'Distribución de criticidad temporal por rangos de vida útil restante',
+          titulo: 'Vencimientos por Plazo Restante',
+          subtitulo: 'Cantidad de registros según los días restantes para su vencimiento',
           filtros: obtenerResumenFiltros(true),
           contenedor: graficoAgingRef.current,
           leyenda: datosAging.map((item) => ({
@@ -325,47 +351,31 @@ export const VistaConsolidadaVencimiento: React.FC<Props> = ({
 
   return (
     <div className="modulo-container modulo-vencimientos-container">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem', gap: '12px', flexWrap: 'wrap' }}>
         <div className="modulo-header" style={{ marginBottom: 0 }}>
-          <h1>Vencimientos</h1>
-          <div className="subtitulo">01 · Control consolidado de carnets, calibraciones, documentos, controles sanitarios e insumos</div>
+          <h1>{origenFijo ? ENCABEZADO_ORIGEN[origenFijo].titulo : 'Vencimientos'}</h1>
+          <div className="subtitulo">
+            {origenFijo
+              ? ENCABEZADO_ORIGEN[origenFijo].subtitulo
+              : '01 · Control consolidado de carnets, calibraciones, documentos, controles sanitarios e insumos'}
+          </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px' }}>
-          {(onVerSoloPersonal || onVerSoloDocumentos) && (
-            <div className="venc-tabs">
-              <button type="button" className="venc-tab venc-tab--activo">
-                Todos (Consolidado)
-              </button>
-              <button
-                type="button"
-                className="venc-tab"
-                onClick={onVerSoloPersonal}
-              >
-                Solo Personal (con archivo)
-              </button>
-              {onVerSoloDocumentos && (
-                <button
-                  type="button"
-                  className="venc-tab"
-                  onClick={onVerSoloDocumentos}
-                >
-                  Solo Documentos
-                </button>
-              )}
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setDialogExportarAbierto(true)}
-            className="btn-cancelar"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-          >
-            <ExportIcon /> Exportar
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setDialogExportarAbierto(true)}
+          className="btn-cancelar"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}
+        >
+          <ExportIcon /> Exportar
+        </button>
       </div>
+
+      {onCambiarVista && (
+        <div style={{ marginBottom: '1rem' }}>
+          <VencimientosTabs activa={vistaActiva} onCambiar={onCambiarVista} />
+        </div>
+      )}
 
       <div className="venc-resumen">
         <span className="venc-chip venc-chip--vencido">● {resumen.vencidos} vencidos</span>
@@ -389,10 +399,10 @@ export const VistaConsolidadaVencimiento: React.FC<Props> = ({
             </span>
             <div>
               <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-h)' }}>
-                Aging de Vencimientos (Criterio FEFO/FIFO)
+                Vencimientos por Plazo Restante
               </h3>
               <span style={{ fontSize: '0.74rem', color: 'var(--color-texto-sec)' }}>
-                Distribución de criticidad temporal por rangos de vida útil restante. Clic en una barra para filtrar.
+                Cantidad de registros vencidos y próximos a vencer según los días restantes. Hacé clic en una barra para filtrar.
               </span>
             </div>
           </div>
@@ -476,19 +486,21 @@ export const VistaConsolidadaVencimiento: React.FC<Props> = ({
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
-        <select
-          className="select-filtro"
-          value={filtro}
-          onChange={(e) => setFiltro(e.target.value as '' | OrigenVencimiento)}
-          aria-label="Filtrar por tipo de vencimiento"
-        >
-          <option value="">Todos los tipos</option>
-          <option value="personal">{ETIQUETA_ORIGEN.personal}</option>
-          <option value="equipo">{ETIQUETA_ORIGEN.equipo}</option>
-          <option value="documento">{ETIQUETA_ORIGEN.documento}</option>
-          <option value="ambiental">{ETIQUETA_ORIGEN.ambiental}</option>
-          <option value="insumo">{ETIQUETA_ORIGEN.insumo}</option>
-        </select>
+        {!origenFijo && (
+          <select
+            className="select-filtro"
+            value={filtro}
+            onChange={(e) => setFiltro(e.target.value as '' | OrigenVencimiento)}
+            aria-label="Filtrar por tipo de vencimiento"
+          >
+            <option value="">Todos los tipos</option>
+            <option value="personal">{ETIQUETA_ORIGEN.personal}</option>
+            <option value="equipo">{ETIQUETA_ORIGEN.equipo}</option>
+            <option value="documento">{ETIQUETA_ORIGEN.documento}</option>
+            <option value="ambiental">{ETIQUETA_ORIGEN.ambiental}</option>
+            <option value="insumo">{ETIQUETA_ORIGEN.insumo}</option>
+          </select>
+        )}
         <select
           className="select-filtro"
           value={filtroEstado}

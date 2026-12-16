@@ -1,7 +1,7 @@
 
 
 :root {
-  --text: var(--color-texto-sec);
+  --text: var(--color-texto);
   --text-h: var(--color-texto);
   --bg: var(--color-superficie);
   --border: var(--color-borde);

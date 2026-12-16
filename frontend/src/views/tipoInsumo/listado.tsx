@@ -233,18 +233,18 @@ export const ListadoTiposInsumos: React.FC<ListadoTiposInsumosProps> = ({
       </div>
 
       <div className="tabla-wrapper">
-        <table className="tabla-custom">
+        <table className={esVistaAditivos ? 'tabla-custom tabla-compacta' : 'tabla-custom'}>
           <thead>
             <tr>
-              <th style={{ width: '60px' }}>ID</th>
-              <th>{esVistaAditivos ? 'Nombre Completo' : 'Nombre'}</th>
+              <th style={{ width: '48px' }}>ID</th>
+              <th>Nombre</th>
               {esVistaAditivos && <th>Clase Funcional</th>}
-              {esVistaAditivos && <th>Número INS</th>}
-              <th>Unidad de Medida</th>
+              {esVistaAditivos && <th style={{ whiteSpace: 'nowrap' }}>INS</th>}
+              <th>{esVistaAditivos ? 'Unidad' : 'Unidad de Medida'}</th>
               {!esVistaAditivos && <th>Descripción</th>}
-              <th>Lotes Registrados</th>
+              <th style={{ textAlign: 'center' }}>{esVistaAditivos ? 'Lotes' : 'Lotes Registrados'}</th>
               <th>Estado</th>
-              <th className="acciones-col">Acciones</th>
+              <th className="acciones-col" style={{ whiteSpace: 'nowrap' }}>Acciones</th>
             </tr>
           </thead>
           <tbody>

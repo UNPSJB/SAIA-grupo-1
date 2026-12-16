@@ -226,15 +226,18 @@ export const VistaDetalladaCumplimiento: React.FC<VistaDetalladaCumplimientoProp
     paginaActual * itemsPorPagina
   );
 
+  const [modoRadar, setModoRadar] = useState<'sector' | 'equipo'>('sector');
+
   const datosRadarCumplimiento = useMemo(() => {
-    return (datos?.desglose_por_sector || []).map((s) => ({
+    const origen = modoRadar === 'sector' ? (datos?.desglose_por_sector || []) : (datos?.desglose_por_equipo || []);
+    return origen.map((s) => ({
       dimension: s.nombre,
       porcentaje: s.porcentaje,
       meta: 80,
       tareas_completadas: s.tareas_completadas,
       total_tareas: s.total_tareas,
     }));
-  }, [datos]);
+  }, [datos, modoRadar]);
 
   const hayDatos = items.length > 0;
   const kpis = datos?.kpis;
@@ -299,7 +302,7 @@ export const VistaDetalladaCumplimiento: React.FC<VistaDetalladaCumplimientoProp
     if (graficoRadarRef.current && datosRadarCumplimiento.length > 0) {
       lista.push({
         id: 'cumplimiento-radar-sector',
-        titulo: 'Red de Araña de Cumplimiento (Por Sector)',
+        titulo: `Red de Araña de Cumplimiento (${modoRadar === 'sector' ? 'Por Sector' : 'Por Equipo'})`,
         subtitulo: 'Perfil radial de cumplimiento real frente a la meta del 80%',
         filtros,
         contenedor: graficoRadarRef.current,
@@ -814,6 +817,41 @@ export const VistaDetalladaCumplimiento: React.FC<VistaDetalladaCumplimientoProp
             <CardContent>
               {pestañaCumplimiento === 'radar' && (
                 <div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        borderRadius: '8px',
+                        padding: '3px',
+                        backgroundColor: 'var(--color-fondo)',
+                        border: '1px solid var(--color-borde)',
+                      }}
+                    >
+                      {[
+                        { id: 'sector', label: 'Por Sector' },
+                        { id: 'equipo', label: 'Por Equipo' },
+                      ].map((op) => (
+                        <button
+                          key={op.id}
+                          type="button"
+                          onClick={() => setModoRadar(op.id as 'sector' | 'equipo')}
+                          style={{
+                            padding: '4px 10px',
+                            fontSize: '12px',
+                            fontWeight: modoRadar === op.id ? 600 : 500,
+                            backgroundColor: modoRadar === op.id ? 'var(--color-superficie)' : 'transparent',
+                            color: modoRadar === op.id ? 'var(--text-h)' : 'var(--color-texto-sec)',
+                            borderRadius: '6px',
+                            border: 'none',
+                            cursor: 'pointer',
+                            boxShadow: modoRadar === op.id ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                          }}
+                        >
+                          {op.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   {datosRadarCumplimiento.length === 0 ? (
                     <div style={{ height: '360px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-texto-sec)', fontSize: '13px' }}>
                       Sin datos suficientes para proyectar la red de cumplimiento en este rango.
@@ -880,29 +918,6 @@ export const VistaDetalladaCumplimiento: React.FC<VistaDetalladaCumplimientoProp
                       </ResponsiveContainer>
                     </div>
                   )}
-
-                  <div
-                    style={{
-                      marginTop: '12px',
-                      padding: '10px 14px',
-                      borderRadius: '8px',
-                      backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                      border: '1px solid rgba(16, 185, 129, 0.25)',
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '10px',
-                    }}
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#10b981', flexShrink: 0, marginTop: '1px' }}>
-                      checklist_rtl
-                    </span>
-                    <div style={{ fontSize: '0.8rem', lineHeight: '1.4' }}>
-                      <strong style={{ color: 'var(--text-h)' }}>Diagnóstico POES: </strong>
-                      <span>
-                        La red radial permite detectar asimetrías operativas. Los sectores que se sitúan por debajo del polígono azul (80%) requieren revisión de protocolos de saneamiento y refuerzo de supervisión en planta.
-                      </span>
-                    </div>
-                  </div>
                 </div>
               )}
 

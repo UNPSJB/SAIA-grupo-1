@@ -347,7 +347,7 @@ export const Panel_Publico: React.FC = () => {
   return (
     <div className="modulo-container dashboard-container">
       <div className="modulo-header">
-        <h1>Estadisticas</h1>
+        <h1>Estadísticas</h1>
         <div className="subtitulo">Información pública de cumplimiento, producción y calidad</div>
       </div>
 

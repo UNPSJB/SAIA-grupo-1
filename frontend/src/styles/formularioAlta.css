@@ -260,6 +260,16 @@
   padding-right: 1rem;
 }
 
+.tabla-compacta th,
+.tabla-compacta td {
+  padding: 0.7rem 0.65rem;
+}
+
+.tabla-compacta th {
+  white-space: normal;
+  line-height: 1.25;
+}
+
 .tabla-personas .col-correo {
   word-break: break-all;
   color: var(--color-texto);

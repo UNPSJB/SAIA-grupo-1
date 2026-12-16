@@ -33,12 +33,14 @@ import { Octogono } from "../rotuladoFrontal/Octogono";
 interface BorradorRotuloProps {
   productoId: number;
   onVolver: () => void;
+  textoVolver?: string;
   onIrAIngredientes: () => void;
 }
 
 export const BorradorRotulo: React.FC<BorradorRotuloProps> = ({
   productoId,
   onVolver,
+  textoVolver = "Volver al producto",
   onIrAIngredientes,
 }) => {
   const { esAdministrador } = useAuth();
@@ -537,7 +539,7 @@ export const BorradorRotulo: React.FC<BorradorRotuloProps> = ({
             className="btn-secundario"
             style={{ padding: "8px 16px", fontSize: "0.95rem" }}
           >
-            Volver al producto
+            {textoVolver}
           </button>
           <button
             type="button"

@@ -34,22 +34,76 @@ export interface InsumoDelLote {
   cantidad: number;
 }
 
+export interface FilaNutricionalSnapshot {
+  nutriente: string;
+  por_100g?: string | null;
+  por_porcion?: string | null;
+  porcentaje_vd?: string | null;
+  es_subitem?: boolean;
+}
+
+export interface OctogonoSnapshot {
+  id: string;
+  texto: string;
+  tipo: string;
+}
+
+export interface RotuladoSnapshotLote {
+  fecha_snapshot: string;
+  codigo_lote: string;
+  producto?: {
+    id: number;
+    nombre: string;
+    unidad_medida: string;
+    equivalencia_gramos_unidad?: number | null;
+    cantidad_por_envase?: number | null;
+    peso_unidad_g?: number | null;
+    tamano_porcion_g?: number | null;
+    porciones_por_envase?: number | null;
+    conservacion?: string | null;
+    aplica_rotulado?: boolean;
+  } | null;
+  receta?: {
+    id: number;
+    nombre: string;
+    version_id?: number | null;
+    version?: number | null;
+    rendimiento_final?: number | null;
+  } | null;
+  rotulo?: {
+    denominacion_venta?: string | null;
+    contenido_neto?: string | null;
+    rnpa_rppa?: string | null;
+    rne?: string | null;
+    lote?: string | null;
+    fecha_duracion?: string | null;
+    instrucciones_conservacion?: string | null;
+    porcion?: string | null;
+    porciones_por_envase?: string | null;
+    lista_ingredientes_texto?: string | null;
+    texto_alergenos?: string | null;
+    texto_puede_contener?: string | null;
+    tabla_nutricional_incompleta?: boolean;
+    octogonos?: OctogonoSnapshot[];
+    filas_tabla_nutricional?: FilaNutricionalSnapshot[];
+  } | null;
+}
+
 export interface LoteProduccion {
   id: number;
   codigo: string;
   producto: Producto;
   receta:Receta;
   fecha: string;
-  /** en la unidad de medida del producto; no se edita */
   cantidad: number;
   responsable_legajo: number;
   nombre_responsable: string;
   version_receta_id?: number | null;
   checklist_receta_id?: number | null;
   creado_en: string;
-  /** false para los lotes de días anteriores: quedan de solo lectura */
   editable: boolean;
   insumos: InsumoDelLote[];
+  rotulado_snapshot?: RotuladoSnapshotLote | null;
 }
 
 export interface LoteForm {
