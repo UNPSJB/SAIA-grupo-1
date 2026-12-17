@@ -6,6 +6,7 @@ import "../../styles/formularioAlta.css";
 import { apiFetch } from "../../api/client";
 import { Paginacion } from "../../components/ui/paginacion";
 import { usePaginacion } from "../../components/ui/usePaginacion";
+import { useAuth } from "../../auth/useAuth";
 
 interface VerInsumoProps {
   insumo: InsumoConId;
@@ -31,6 +32,7 @@ const formatDate = (dateStr?: string | null) => {
 };
 
 export default function VerInsumo({ insumo, onEditarClick, onVolver, textoVolver }: VerInsumoProps) {
+  const { esAdministrador } = useAuth();
   const [modalNutricionAbierto, setModalNutricionAbierto] = useState<boolean>(false);
   const [trazabilidad, setTrazabilidad] = useState<InsumoDetalleTrazabilidad | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -40,10 +42,8 @@ export default function VerInsumo({ insumo, onEditarClick, onVolver, textoVolver
     let cancelado = false;
     async function cargarTrazabilidad() {
       try {
-        let res = await apiFetch(`/insumos/${insumo.id}/trazabilidad`);
-        if (res.status === 403 || res.status === 404) {
-          res = await apiFetch(`/insumos-operador/${insumo.id}/trazabilidad`);
-        }
+        const rutaBase = esAdministrador ? '/insumos' : '/insumos-operador';
+        const res = await apiFetch(`${rutaBase}/${insumo.id}/trazabilidad`);
         if (!cancelado && res.ok) {
           const data = await res.json();
           setTrazabilidad(data);
@@ -58,7 +58,7 @@ export default function VerInsumo({ insumo, onEditarClick, onVolver, textoVolver
     return () => {
       cancelado = true;
     };
-  }, [insumo.id]);
+  }, [insumo.id, esAdministrador]);
 
   const lotesProduccionLista = trazabilidad?.lotes_produccion ?? [];
   const {
@@ -177,23 +177,25 @@ export default function VerInsumo({ insumo, onEditarClick, onVolver, textoVolver
         </div>
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <button
-            type="button"
-            className="btn-guardar"
-            onClick={() => setModalNutricionAbierto(true)}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              backgroundColor: "#2563eb",
-            }}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
-              monitoring
-            </span>
-            Datos Nutricionales
-          </button>
-          {onEditarClick && (
+          {esAdministrador && (
+            <button
+              type="button"
+              className="btn-guardar"
+              onClick={() => setModalNutricionAbierto(true)}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                backgroundColor: "#2563eb",
+              }}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
+                monitoring
+              </span>
+              Datos Nutricionales
+            </button>
+          )}
+          {esAdministrador && onEditarClick && (
             <button
               type="button"
               className="btn-guardar"

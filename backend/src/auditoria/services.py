@@ -1,11 +1,23 @@
-from typing import List, Optional, Dict, Any
+from contextvars import ContextVar
+from typing import List, Optional, Dict, Any, Tuple
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from src.auditoria.models import Auditoria
 from src.auditoria import schemas, exceptions
 from datetime import datetime
 
-# operaciones para Auditoria (registro de solo lectura/escritura, sin update/delete: es inmutable)
+_usuario_auditoria_actual: ContextVar[Optional[Tuple[Optional[int], Optional[str]]]] = ContextVar(
+    "_usuario_auditoria_actual", default=None
+)
+
+
+def establecer_usuario_auditoria(
+    legajo: Optional[int], nombre: Optional[str]
+) -> None:
+    if legajo is None and not nombre:
+        _usuario_auditoria_actual.set(None)
+    else:
+        _usuario_auditoria_actual.set((legajo, nombre))
 
 def obtener_auditorias_para_exportar(
     db: Session,
@@ -14,7 +26,7 @@ def obtener_auditorias_para_exportar(
     tabla: Optional[str] = None
 ) -> List[Dict[str, Any]]:
     
-    query = select(Auditoria)
+    query = select(Auditoria).order_by(Auditoria.creado_el.desc(), Auditoria.id.desc())
     auditorias = db.scalars(query).all()
     filas = []
     term = busqueda.lower().strip() if busqueda else None
@@ -28,9 +40,9 @@ def obtener_auditorias_para_exportar(
         campo_str = getattr(a, "campo", "") or ""
         v_previo = getattr(a, "valor_previo", "") or ""
         v_posterior = getattr(a, "valor_posterior", "") or ""
+        usuario_str = getattr(a, "usuario_nombre", "") or ""
         reg_id = str(getattr(a, "registro_id", "") or "")
 
-        # Filtro por término de búsqueda
         if term:
             coincide = (
                 term in tabla_str.lower()
@@ -38,6 +50,7 @@ def obtener_auditorias_para_exportar(
                 or term in campo_str.lower()
                 or term in v_previo.lower()
                 or term in v_posterior.lower()
+                or term in usuario_str.lower()
                 or term in reg_id
             )
             if not coincide:
@@ -59,6 +72,7 @@ def obtener_auditorias_para_exportar(
 
         filas.append({
             "id": a.id,
+            "usuario": usuario_str or "Sistema",
             "tabla": tabla_str,
             "registro_id": reg_id,
             "accion": accion_upper,
@@ -73,9 +87,13 @@ def obtener_auditorias_para_exportar(
 def registrar_auditoria(
     db: Session, auditoria: schemas.AuditoriaCreate, commit: bool = True
 ) -> Auditoria:
-    # commit=False permite que el llamador incluya el registro en su propia
-    # transaccion (se guarda junto con el cambio auditado, o no se guarda).
-    _auditoria = Auditoria(**auditoria.model_dump())
+    datos = auditoria.model_dump()
+    if datos.get("usuario_legajo") is None and not datos.get("usuario_nombre"):
+        ctx = _usuario_auditoria_actual.get()
+        if ctx is not None:
+            datos["usuario_legajo"] = ctx[0]
+            datos["usuario_nombre"] = ctx[1]
+    _auditoria = Auditoria(**datos)
     db.add(_auditoria)
     if commit:
         db.commit()
@@ -86,7 +104,7 @@ def registrar_auditoria(
 def listar_auditorias(
     db: Session, tabla: Optional[str] = None, registro_id: Optional[int] = None
 ) -> List[Auditoria]:
-    query = select(Auditoria)
+    query = select(Auditoria).order_by(Auditoria.creado_el.desc(), Auditoria.id.desc())
     if tabla is not None:
         query = query.where(Auditoria.tabla == tabla)
     if registro_id is not None:

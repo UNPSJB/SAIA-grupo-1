@@ -40,7 +40,7 @@ def test_router_obtener_tarea_detalle(session: Session):
     assert res_get.json()["id"] == tarea_id
 
     res_404 = client.get("/tareas/99999")
-    assert res_404.status_code == status.HTTP_400_BAD_REQUEST
+    assert res_404.status_code == status.HTTP_404_NOT_FOUND
 
 def test_router_editar_y_eliminar_tarea(session: Session):
     payload = {
@@ -71,4 +71,4 @@ def test_router_editar_y_eliminar_tarea(session: Session):
     assert res_del.status_code == status.HTTP_204_NO_CONTENT
 
     res_check = client.get(f"/tareas/{tarea_id}")
-    assert res_check.status_code == status.HTTP_400_BAD_REQUEST
+    assert res_check.status_code == status.HTTP_404_NOT_FOUND

@@ -12,6 +12,8 @@ class AuditoriaBase(BaseModel):
     campo: Optional[str] = None
     valor_previo: Optional[str] = None
     valor_posterior: Optional[str] = None
+    usuario_legajo: Optional[int] = None
+    usuario_nombre: Optional[str] = None
 
     @field_validator(
         "accion", mode="before"

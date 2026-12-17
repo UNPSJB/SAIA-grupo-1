@@ -1,9 +1,10 @@
+from datetime import date, timedelta
 import pytest
 from sqlalchemy.orm import Session
-from src.documentos.models import Documento
 from src.producto import exceptions
 from src.producto.models import Producto
 from src.producto.schemas import ProductoCreate, ProductoUpdate
+from src.recetas.models import Receta, VersionReceta
 from src.producto.services import (
     actualizar_visibilidad_publica,
     listar_productos_publicos,
@@ -60,17 +61,33 @@ def test_restaurar_producto_inexistente(session: Session) -> None:
     restaurar_producto(session, 9999)
 
 
-def test_crear_producto_con_receta_valida(session: Session) -> None:
-  # Crear un documento de tipo RECETA previo
-  receta = Documento(
-      titulo="Receta Pan Francés",
-      tipo="Receta",
-      descripcion="Receta estándar",
+def _crear_receta_aux(session: Session, nombre: str, producto_id: int) -> Receta:
+  receta = Receta(
+      nombre=nombre,
+      rendimiento_final=1.0,
       activo=True,
+      operario_legajo=1,
+      id_producto=producto_id,
   )
   session.add(receta)
+  session.flush()
+  version = VersionReceta(
+      receta_id=receta.id,
+      version=1,
+      rendimiento_final=1.0,
+      fecha_vigencia=date.today(),
+      fecha_vencimiento=date.today() + timedelta(days=30),
+      creado_por_legajo=1,
+  )
+  session.add(version)
   session.commit()
   session.refresh(receta)
+  return receta
+
+
+def test_crear_producto_con_receta_valida(session: Session) -> None:
+  prod_aux = crear_producto(session, ProductoCreate(nombre="Base Pan Francés", unidadMedida="kilogramos"))
+  receta = _crear_receta_aux(session, "Receta Pan Francés", prod_aux.id)
 
   dto = ProductoCreate(
       nombre="Pan Francés Test",
@@ -86,25 +103,14 @@ def test_crear_producto_con_receta_valida(session: Session) -> None:
 
 
 def test_crear_producto_con_receta_invalida(session: Session) -> None:
-  # Crear documento de tipo NO Receta (ej. MANUAL_BPM)
-  doc = Documento(
-      titulo="Manual de BPM",
-      tipo="Manual de BPM",
-      descripcion="Manual de planta",
-      activo=True,
-  )
-  session.add(doc)
-  session.commit()
-  session.refresh(doc)
-
   dto = ProductoCreate(
       nombre="Producto Fallido",
       descripcion="Prueba error receta",
       unidadMedida="unidades",
-      id_receta=doc.id,
+      id_receta=99999,
   )
 
-  with pytest.raises(exceptions.DocumentoNoEsReceta):
+  with pytest.raises(exceptions.RecetaNoEncontrada):
     crear_producto(session, dto)
 
 
@@ -195,12 +201,18 @@ def test_listado_publico_ordenado_por_nombre(session: Session) -> None:
 
 
 def test_editar_producto_exitoso(session: Session) -> None:
-  receta = Documento(titulo="Receta Croissant", tipo="RECETA", descripcion="Desc", activo=True)
+  prod = crear_producto(session, ProductoCreate(nombre="Croissant", unidadMedida="unidades"))
+  receta = Receta(
+      nombre="Receta Croissant",
+      rendimiento_final=1.0,
+      activo=True,
+      operario_legajo=1,
+      id_producto=prod.id,
+  )
   session.add(receta)
   session.commit()
   session.refresh(receta)
 
-  prod = crear_producto(session, ProductoCreate(nombre="Croissant", unidadMedida="unidades"))
   editado = editar_producto(
       session,
       prod.id,
@@ -234,10 +246,8 @@ def test_crear_y_editar_producto_receta_inexistente(session: Session) -> None:
 
 
 def test_obtener_productos_para_csv(session: Session) -> None:
-  receta = Documento(titulo="Receta Baguette", tipo="RECETA", descripcion="Desc", activo=True)
-  session.add(receta)
-  session.commit()
-  session.refresh(receta)
+  p_aux = crear_producto(session, ProductoCreate(nombre="Base Baguette", unidadMedida="unidades"))
+  receta = _crear_receta_aux(session, "Receta Baguette", p_aux.id)
 
   p1 = crear_producto(session, ProductoCreate(nombre="Baguette Tradicional", descripcion="Pan crocante", unidadMedida="unidades", id_receta=receta.id))
   p2 = crear_producto(session, ProductoCreate(nombre="Flauta Simple", descripcion="Pan blanco", unidadMedida="unidades"))

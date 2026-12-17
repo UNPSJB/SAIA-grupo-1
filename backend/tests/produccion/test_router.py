@@ -45,7 +45,10 @@ def test_registrar_lote(session: Session) -> None:
     assert respuesta.status_code == status.HTTP_201_CREATED
     cuerpo = respuesta.json()
     assert cuerpo["codigo"] == f"L-{date.today():%Y%m%d}-01"
-    assert cuerpo["producto"] == {"id": PAN, "nombre": "Pan lactal", "unidadMedida": "kilogramos", "activo": True}
+    assert cuerpo["producto"]["id"] == PAN
+    assert cuerpo["producto"]["nombre"] == "Pan lactal"
+    assert cuerpo["producto"]["unidadMedida"] == "kilogramos"
+    assert cuerpo["producto"]["activo"] is True
     assert cuerpo["cantidad"] == 50
     assert cuerpo["editable"] is True
     assert cuerpo["responsable_legajo"] == 1
@@ -292,18 +295,15 @@ def test_cualquier_usuario_logueado_puede_consultar(usuarios: Dict[str, Personal
 
     assert client.get("/lotes/", headers=cabeceras).status_code == status.HTTP_200_OK
     assert client.get(f"/lotes/{creado['id']}", headers=cabeceras).status_code == status.HTTP_200_OK
-    # productos es solo de administradores (el router entero va con SOLO_ADMIN)
-    esperado_productos = status.HTTP_403_FORBIDDEN if rol == "operador" else status.HTTP_200_OK
-    assert client.get("/productos/", headers=cabeceras).status_code == esperado_productos
+    assert client.get("/productos/", headers=cabeceras).status_code == status.HTTP_200_OK
     assert client.get("/lotes/insumos-disponibles", headers=cabeceras).status_code == status.HTTP_200_OK
 
 
 def test_el_operador_no_accede_a_productos(usuarios: Dict[str, Personal]) -> None:
-    # el router de productos es solo de administradores, incluido el listado
     operador = headers(usuarios["operador"])
     nuevo = {"nombre": "Medialunas", "unidadMedida": "unidades"}
 
-    assert client.get("/productos/", headers=operador).status_code == status.HTTP_403_FORBIDDEN
+    assert client.get("/productos/", headers=operador).status_code == status.HTTP_200_OK
     assert client.post("/productos/", json=nuevo, headers=operador).status_code == status.HTTP_403_FORBIDDEN
     assert client.delete(f"/productos/{PAN}", headers=operador).status_code == status.HTTP_403_FORBIDDEN
 

@@ -27,6 +27,7 @@ def exportar_auditoria_pdf(
 
     columnas = {
         "id": "ID",
+        "usuario": "Usuario",
         "tabla": "Tabla",
         "registro_id": "ID de Registro",
         "accion": "Acción",
@@ -58,6 +59,7 @@ def exportar_auditoria_csv(
 
     columnas = {
         "id": "ID",
+        "usuario": "Usuario",
         "tabla": "Tabla",
         "registro_id": "ID de Registro",
         "accion": "Acción",

@@ -351,14 +351,17 @@ function Aplicacion() {
   };
 
   const fetchInsumoPorId = async (insumoId: number): Promise<InsumoConId | null> => {
+    if (!esAdministrador) {
+      const resOperador = await apiFetch(`/insumos-operador/${insumoId}/trazabilidad`);
+      if (resOperador.ok) {
+        const dataOperador = await resOperador.json();
+        return dataOperador.insumo ?? null;
+      }
+      return null;
+    }
     const res = await apiFetch(`/insumos/${insumoId}`);
     if (res.ok) {
       return await res.json();
-    }
-    const resOperador = await apiFetch(`/insumos-operador/${insumoId}/trazabilidad`);
-    if (resOperador.ok) {
-      const dataOperador = await resOperador.json();
-      return dataOperador.insumo ?? null;
     }
     const resTraz = await apiFetch(`/insumos/${insumoId}/trazabilidad`);
     if (resTraz.ok) {

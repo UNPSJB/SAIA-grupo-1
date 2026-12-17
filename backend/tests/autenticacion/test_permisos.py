@@ -59,9 +59,7 @@ SOLO_ADMIN = [
     ("PUT", "/controles-ambientales/1"),
     ("DELETE", "/controles-ambientales/1"),
     ("PATCH", "/controles-ambientales/1/reactivar"),
-    ("GET", "/productos/"),
     ("POST", "/productos/"),
-    ("GET", "/productos/1"),
     ("PUT", "/productos/1"),
     ("DELETE", "/productos/1"),
     ("POST", "/productos/1/restaurar"),
@@ -82,6 +80,7 @@ CUALQUIER_USUARIO = [
     ("GET", "/documentos"),
     ("GET", "/notificaciones/"),
     ("GET", "/lotes/"),
+    ("GET", "/productos/"),
     ("GET", "/incidentes/"),
     ("GET", "/incidentes/categorias/"),
 ]

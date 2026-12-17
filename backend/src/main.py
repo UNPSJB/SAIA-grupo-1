@@ -80,6 +80,11 @@ async def db_creation_lifespan(app: FastAPI):
         cols_lote = {row[1] for row in conn.execute(text("PRAGMA table_info(lotes_produccion)")).fetchall()}
         if "rotulado_snapshot_json" not in cols_lote:
             conn.execute(text("ALTER TABLE lotes_produccion ADD COLUMN rotulado_snapshot_json TEXT"))
+        cols_aud = {row[1] for row in conn.execute(text("PRAGMA table_info(auditoria)")).fetchall()}
+        if "usuario_legajo" not in cols_aud:
+            conn.execute(text("ALTER TABLE auditoria ADD COLUMN usuario_legajo INTEGER"))
+        if "usuario_nombre" not in cols_aud:
+            conn.execute(text("ALTER TABLE auditoria ADD COLUMN usuario_nombre VARCHAR(150)"))
     with SessionLocal() as db:
         asegurar_parametros_rotulado(db)
     if ENV == "DEV":
@@ -103,6 +108,16 @@ async def db_creation_lifespan(app: FastAPI):
             pass
 
 app = FastAPI(root_path=ROOT_PATH, lifespan=db_creation_lifespan)
+
+
+@app.middleware("http")
+async def limpiar_usuario_auditoria_middleware(request, call_next):
+    from src.auditoria.services import establecer_usuario_auditoria
+    establecer_usuario_auditoria(None, None)
+    try:
+        return await call_next(request)
+    finally:
+        establecer_usuario_auditoria(None, None)
 
 origins = [
     "http://localhost:5173",

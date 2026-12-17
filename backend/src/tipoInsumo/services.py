@@ -376,9 +376,10 @@ def eliminar_tipo_insumo(db: Session, tipo_id: int, baja_logica: bool = True) ->
         db.commit()
         db.refresh(tipo)
         return tipo
+    resultado = schemas.TipoInsumo.model_validate(tipo)
     db.execute(delete(models.TipoInsumo).where(models.TipoInsumo.id == tipo_id))
     db.commit()
-    return tipo
+    return resultado
 
 
 def restaurar_tipo_insumo(db: Session, tipo_id: int) -> models.TipoInsumo:

@@ -146,7 +146,7 @@ def test_obtener_vencimientos_consolidados_para_csv(session: Session):
     crear_certificado(session, tipo.id, date.today() + timedelta(days=1), 1)
     crear_certificado(session, tipo.id, date.today() + timedelta(days=10), 1)
 
-    filas = services.obtener_vencimientos_consolidados_para_csv(session)
+    filas = services.obtener_vencimientos_consolidados_para_exportar(session)
     assert len(filas) >= 4
     plazos = [f["plazo"] for f in filas]
     assert any("Venció hace" in p for p in plazos)

@@ -153,10 +153,8 @@ export const DetalleChecklistReceta: React.FC<DetalleChecklistRecetaProps> = ({
     if (etapa.tipo_insumo_id) {
       setCargandoLotes(true);
       try {
-        let res = await apiFetch(`/insumos/selector?tipo_id=${etapa.tipo_insumo_id}`);
-        if (res.status === 403 || res.status === 404) {
-          res = await apiFetch(`/insumos-operador/selector?tipo_id=${etapa.tipo_insumo_id}`);
-        }
+        const rutaBase = esAdministrador ? '/insumos' : '/insumos-operador';
+        const res = await apiFetch(`${rutaBase}/selector?tipo_id=${etapa.tipo_insumo_id}`);
         if (res.ok) {
           const data: InsumoSelectorOption[] = await res.json();
           const vigentes = data.filter((l) => l.stock > 0 && l.estadoVencimiento !== 'VENCIDO');

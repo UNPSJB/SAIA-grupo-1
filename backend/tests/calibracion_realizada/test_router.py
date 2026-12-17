@@ -53,7 +53,7 @@ def test_router_obtener_calibracion_realizada(session: Session):
     assert res_get.json()["id"] == cal_id
 
     res_404 = client.get("/calibracion_realizada/99999")
-    assert res_404.status_code == status.HTTP_400_BAD_REQUEST
+    assert res_404.status_code == status.HTTP_404_NOT_FOUND
 
 def test_router_upload_certificado_calibracion(session: Session):
     archivo_pdf = io.BytesIO(b"%PDF-1.4 dummy certificate")

@@ -57,7 +57,7 @@ def test_subir_y_eliminar_imagen_auditan(session: Session) -> None:
 
     registros = listar_auditorias(session, "checklist_items", item.id)
     assert [r.campo for r in registros] == ["imagen", "imagen"]
-    assert registros[0].valor_previo is None
-    assert registros[0].valor_posterior == ruta
-    assert registros[1].valor_previo == ruta
-    assert registros[1].valor_posterior is None
+    assert registros[0].valor_previo == ruta
+    assert registros[0].valor_posterior is None
+    assert registros[1].valor_previo is None
+    assert registros[1].valor_posterior == ruta

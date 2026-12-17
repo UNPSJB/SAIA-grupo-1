@@ -12,7 +12,7 @@ from src.personal.schemas import Capacidades
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="autenticacion/login")
 
 
-def get_usuario_actual(
+async def get_usuario_actual(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> Personal:
@@ -25,6 +25,9 @@ def get_usuario_actual(
     persona = db.query(Personal).filter(Personal.legajo == legajo).first()
     if persona is None or not persona.activo:
         raise NotAuthenticated()
+    from src.auditoria.services import establecer_usuario_auditoria
+    nombre_completo = f"{persona.nombre or ''} {persona.apellido or ''}".strip() or persona.usuario
+    establecer_usuario_auditoria(persona.legajo, nombre_completo)
     return persona
 
 

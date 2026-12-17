@@ -90,6 +90,7 @@ export const ListadoAuditoria: React.FC = () => {
       a.campo?.toLowerCase().includes(term) ||
       a.valor_previo?.toLowerCase().includes(term) ||
       a.valor_posterior?.toLowerCase().includes(term) ||
+      a.usuario_nombre?.toLowerCase().includes(term) ||
       String(a.registro_id).includes(term);
 
     const matchAccion =
@@ -175,7 +176,7 @@ export const ListadoAuditoria: React.FC = () => {
         <input
           type="text"
           className="input-busqueda"
-          placeholder="Buscar por tabla, acción, campo, ID o valor..."
+          placeholder="Buscar por usuario, tabla, acción, campo, ID o valor..."
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
@@ -209,6 +210,7 @@ export const ListadoAuditoria: React.FC = () => {
         <table className="tabla-custom">
           <thead>
             <tr>
+              <th>Usuario</th>
               <th>Tabla</th>
               <th>Acción</th>
               <th>Campo</th>
@@ -220,13 +222,13 @@ export const ListadoAuditoria: React.FC = () => {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '2rem' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '2rem' }}>
                   Cargando auditoría...
                 </td>
               </tr>
             ) : auditoriasFiltradas.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '2rem' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '2rem' }}>
                   {busqueda || filtroAccion !== 'TODAS' || filtroTabla !== 'TODAS'
                     ? 'No se encontraron registros de auditoría con los filtros aplicados.'
                     : 'No hay registros de auditoría.'}
@@ -235,6 +237,9 @@ export const ListadoAuditoria: React.FC = () => {
             ) : (
               auditoriasPaginadas.map((a) => (
                 <tr key={a.id}>
+                  <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
+                    {a.usuario_nombre || 'Sistema'}
+                  </td>
                   <td style={{ fontWeight: 500 }}>
                     {a.tabla}
                     <span style={{ marginLeft: '6px', fontSize: '0.85em', color: 'var(--text-muted, var(--color-texto-sec))' }}>

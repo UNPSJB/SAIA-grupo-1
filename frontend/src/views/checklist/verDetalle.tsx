@@ -1178,11 +1178,16 @@ export const DetalleChecklist: React.FC<DetalleChecklistProps> = ({
                 >
                   <option value="">Seleccione un motivo...</option>
                   {motivosDisponibles.length > 0 ? (
-                    motivosDisponibles.map((m) => (
-                      <option key={m.id} value={m.nombre}>
-                        {m.nombre}
-                      </option>
-                    ))
+                    <>
+                      {motivosDisponibles.map((m) => (
+                        <option key={m.id} value={m.nombre}>
+                          {m.nombre}
+                        </option>
+                      ))}
+                      {!motivosDisponibles.some((m) => m.nombre.toLowerCase().trim() === 'otro') && (
+                        <option value="otro">Otro</option>
+                      )}
+                    </>
                   ) : (
                     <>
                       <option value="equipo_fuera_de_uso">Equipo fuera de uso</option>

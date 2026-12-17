@@ -9,6 +9,7 @@ import { descargarPDF } from '../../utils/exportarPdf';
 import { apiFetch } from '../../api/client';
 import { Badge } from '../../components/ui/badge';
 import { DatosNutricionalesModal } from './DatosNutricionalesModal';
+import { useAuth } from '../../auth/useAuth';
 
 interface ListadoInsumosProps {
   onNuevoClick?: (esAditivo?: boolean) => void;
@@ -39,6 +40,7 @@ export const ListadoInsumos: React.FC<ListadoInsumosProps> = ({
   onEditarClick,
   onVerTipoClick,
 }) => {
+  const { esAdministrador } = useAuth();
   const [grupos, setGrupos] = useState<InsumoAgrupadoPorTipo[]>([]);
   const [loading, setLoading] = useState(true);
   const [exportando, setExportando] = useState(false);
@@ -63,10 +65,8 @@ export const ListadoInsumos: React.FC<ListadoInsumosProps> = ({
   const cargarInsumosAgrupados = async () => {
     try {
       setLoading(true);
-      let res = await apiFetch('/insumos/agrupados');
-      if (res.status === 403 || res.status === 404) {
-        res = await apiFetch('/insumos-operador/agrupados');
-      }
+      const rutaBase = esAdministrador ? '/insumos' : '/insumos-operador';
+      const res = await apiFetch(`${rutaBase}/agrupados`);
       if (res.ok) {
         const data: InsumoAgrupadoPorTipo[] = await res.json();
         setGrupos(data);
@@ -92,7 +92,7 @@ export const ListadoInsumos: React.FC<ListadoInsumosProps> = ({
 
   useEffect(() => {
     cargarInsumosAgrupados();
-  }, []);
+  }, [esAdministrador]);
 
   const toggleTipo = (tipoId: number) => {
     setTiposAbiertos((prev) => ({
@@ -133,10 +133,8 @@ export const ListadoInsumos: React.FC<ListadoInsumosProps> = ({
   const ejecutarDesechar = async () => {
     if (!loteADesechar) return;
     try {
-      let res = await apiFetch(`/insumos/${loteADesechar.id}/desechar`, { method: 'POST' });
-      if (res.status === 403 || res.status === 404) {
-        res = await apiFetch(`/insumos-operador/${loteADesechar.id}/desechar`, { method: 'POST' });
-      }
+      const rutaBase = esAdministrador ? '/insumos' : '/insumos-operador';
+      const res = await apiFetch(`${rutaBase}/${loteADesechar.id}/desechar`, { method: 'POST' });
       if (res.ok) {
         await cargarInsumosAgrupados();
       } else {
@@ -312,14 +310,16 @@ export const ListadoInsumos: React.FC<ListadoInsumosProps> = ({
         </div>
 
         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={() => setDialogExportarAbierto(true)}
-            className="btn-cancelar"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-          >
-            <ExportIcon /> Exportar
-          </button>
+          {esAdministrador && (
+            <button
+              type="button"
+              onClick={() => setDialogExportarAbierto(true)}
+              className="btn-cancelar"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <ExportIcon /> Exportar
+            </button>
+          )}
 
           {onNuevoClick && (
             <button onClick={() => onNuevoClick(esVistaAditivos)} className="btn-guardar">
@@ -511,17 +511,19 @@ export const ListadoInsumos: React.FC<ListadoInsumosProps> = ({
                                 </td>
                                 <td className="acciones-col">
                                   <div className="acciones-btns">
-                                    <button
-                                      type="button"
-                                      className="btn-icon"
-                                      title="Datos nutricionales por 100g"
-                                      onClick={() => {
-                                        setInsumoNutricion(transformarParaAcciones(lote));
-                                        setModalNutricionAbierto(true);
-                                      }}
-                                    >
-                                      <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>monitoring</span>
-                                    </button>
+                                    {esAdministrador && (
+                                      <button
+                                        type="button"
+                                        className="btn-icon"
+                                        title="Datos nutricionales por 100g"
+                                        onClick={() => {
+                                          setInsumoNutricion(transformarParaAcciones(lote));
+                                          setModalNutricionAbierto(true);
+                                        }}
+                                      >
+                                        <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>monitoring</span>
+                                      </button>
+                                    )}
                                     <button
                                       className="btn-icon btn-editar"
                                       title="Ver trazabilidad del lote"
@@ -529,20 +531,24 @@ export const ListadoInsumos: React.FC<ListadoInsumosProps> = ({
                                     >
                                       <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>visibility</span>
                                     </button>
-                                    <button
-                                      className="btn-icon btn-editar"
-                                      title="Editar lote"
-                                      onClick={() => onEditarClick?.(transformarParaAcciones(lote))}
-                                    >
-                                      <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>edit</span>
-                                    </button>
-                                    <button
-                                      className="btn-icon btn-eliminar"
-                                      title="Dar de baja lote"
-                                      onClick={() => abrirConfirmacionEliminar(lote)}
-                                    >
-                                      <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>delete</span>
-                                    </button>
+                                    {esAdministrador && (
+                                      <button
+                                        className="btn-icon btn-editar"
+                                        title="Editar lote"
+                                        onClick={() => onEditarClick?.(transformarParaAcciones(lote))}
+                                      >
+                                        <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>edit</span>
+                                      </button>
+                                    )}
+                                    {esAdministrador && (
+                                      <button
+                                        className="btn-icon btn-eliminar"
+                                        title="Dar de baja lote"
+                                        onClick={() => abrirConfirmacionEliminar(lote)}
+                                      >
+                                        <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>delete</span>
+                                      </button>
+                                    )}
                                     {lote.estadoVencimiento === 'VENCIDO' && lote.stock > 0 && (
                                       <button
                                         type="button"

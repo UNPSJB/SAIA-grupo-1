@@ -2,6 +2,8 @@ export type AccionAuditoria = "CREAR" | "MODIFICAR" | "ELIMINAR" | "crear" | "mo
 
 export interface Auditoria {
   id: number;
+  usuario_legajo?: number | null;
+  usuario_nombre?: string | null;
   tabla: string;
   registro_id: number;
   accion: AccionAuditoria;

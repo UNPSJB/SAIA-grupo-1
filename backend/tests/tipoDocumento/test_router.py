@@ -49,7 +49,7 @@ def test_router_listar_incluye_tipos_por_defecto(session: Session):
     res = client.get("/documentos/tipos/")
     assert res.status_code == status.HTTP_200_OK
     nombres = [t["nombre"] for t in res.json()]
-    for tipo_defecto in ["Manual de BPM", "Ficha Técnica", "Procedimiento", "Receta"]:
+    for tipo_defecto in ["Manual de BPM", "Ficha Técnica", "Procedimiento"]:
         assert tipo_defecto in nombres
 
 

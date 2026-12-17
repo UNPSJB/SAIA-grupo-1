@@ -3,6 +3,7 @@ import "../../styles/formularioAlta.css";
 import { apiFetch } from '../../api/client';
 import type { TipoInsumo } from '../tipoInsumo/tipos';
 import type { Proveedor } from '../proveedores/tipos';
+import { useAuth } from '../../auth/useAuth';
 
 interface NuevoInsumoProps {
   esAditivoInicial?: boolean;
@@ -24,6 +25,7 @@ const getMinVencimiento = () => {
 };
 
 export default function NuevoInsumo({ esAditivoInicial = false, onSuccess, onCancel }: NuevoInsumoProps) {
+  const { esAdministrador } = useAuth();
   const [tipos, setTipos] = useState<TipoInsumo[]>([]);
   const [proveedores, setProveedores] = useState<Proveedor[]>([]);
   const [esAditivo, setEsAditivo] = useState<boolean>(esAditivoInicial);
@@ -131,19 +133,12 @@ export default function NuevoInsumo({ esAditivoInicial = false, onSuccess, onCan
     };
 
     try {
-      let res = await apiFetch(`/insumos/recepcion`, {
+      const rutaBase = esAdministrador ? '/insumos' : '/insumos-operador';
+      const res = await apiFetch(`${rutaBase}/recepcion`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
-      if (res.status === 403 || res.status === 404) {
-        res = await apiFetch(`/insumos-operador/recepcion`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      }
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
